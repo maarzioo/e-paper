@@ -44,9 +44,9 @@ Per adattare la dashboard a un impianto diverso, modifica `P_STC` in `index.html
 Tutti i parametri configurabili si trovano nella sezione `CONFIGURATION` di `index.html`:
 
 ```js
-var LATITUDE           = 45.50601919052363;
-var LONGITUDE          = 9.164928488052135;
-var TIMEZONE           = 'Europe/Rome';
+var LATITUDE  = 45.06746916243669;
+var LONGITUDE = 7.656264472723151;
+var TIMEZONE  = 'Europe/Rome';
 var WEATHER_REFRESH_MS = 60 * 60 * 1000; // 1 ora
 ```
 
