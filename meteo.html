@@ -455,11 +455,17 @@
       var uv     = cur.uv_index !== undefined ? round1(cur.uv_index) : '--';
       var ghi    = cur.shortwave_radiation !== undefined ? Math.round(cur.shortwave_radiation) : '--';
       
-      // Calculate solar panel power (approximation)
-      // Assume 5 kW installed, power output = (GHI / 1000) * 5 kW
+      // P = P_stc * (G / G_stc) * (1 + gamma * (T_mod - T_stc))
+      // T_mod = T_amb + (25/800) * G
+      var P_STC  = 1.445; // kW
+      var G_STC  = 1000;  // W/m²
+      var T_STC  = 25;    // °C
+      var GAMMA  = -0.0029; // 1/°C
       var power = '--';
       if (ghi !== '--') {
-        power = round1((ghi / 1000) * 5);
+        var t_mod = temp + (25 / 800) * ghi;
+        power = round1(P_STC * (ghi / G_STC) * (1 + GAMMA * (t_mod - T_STC)));
+        if (power < 0) power = 0;
       }
 
       document.getElementById('currentPower').textContent     = power;
