@@ -27,13 +27,23 @@
       border-bottom: 2px solid #000;
     }
 
-    .current-main { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: center; }
-    .current-temp { font-weight: bold; line-height: 1; }
-    .current-unit { font-weight: bold; }
-    .current-feels { color: #555; }
-    .current-condition { font-weight: bold; }
+    .solar-section { display: flex; flex-direction: column; align-items: center; }
+    .solar-label { font-weight: bold; color: #555; }
 
-    .weather-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .conditions-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .condition-column { display: flex; flex-direction: column; justify-content: flex-start; padding-left: 20px; }
+    .condition-column:not(:first-child) { border-left: 2px solid #ccc; }
+    .center-column { align-items: center; }
+    .condition-item { padding: 8px 0; }
+    .condition-label { color: #555; font-weight: bold; }
+    .condition-value { font-weight: bold; }
+
+    .temp-value { font-weight: bold; line-height: 1; }
+    .temp-unit { font-weight: bold; }
+    .feels-value { color: #555; font-weight: normal; font-size: 0.9em; }
+    .weather-description { font-weight: bold; margin-top: 0px; }
+
+    .weather-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
     .weather-label { color: #555; }
     .weather-value { font-weight: bold; }
 
@@ -83,16 +93,24 @@
 
       // Current weather - main block
       '.current-block { padding:' + px(14) + ' ' + px(40) + ' ' + px(6) + '; }',
-      '.current-temp { font-size:' + px(108) + '; }',
-      '.current-unit { font-size:' + px(58) + '; }',
-      '.current-feels { font-size:' + px(34) + '; margin-left:' + px(20) + '; }',
-      '.current-condition { font-size:' + px(44) + '; margin-top:' + px(6) + '; }',
+      '.solar-section { padding:' + px(16) + ' ' + px(40) + ' ' + px(12) + '; }',
+      '.solar-label { font-size:' + px(28) + '; margin-bottom:' + px(12) + '; }',
+      '.conditions-grid { padding:' + px(14) + ' ' + px(40) + ' ' + px(10) + '; gap:' + px(24) + '; }',
+      '.condition-column { padding:' + px(8) + ' 0 ' + px(8) + ' ' + px(20) + '; }',
+      '.condition-column:not(:first-child) { border-left: 2px solid #ccc; }',
+      '.condition-item { padding:' + px(8) + ' 0; }',
+      '.condition-label { font-size:' + px(22) + '; margin-bottom:' + px(4) + '; }',
+      '.condition-value { font-size:' + px(32) + '; }',
+      '.temp-value { font-size:' + px(64) + '; }',
+      '.temp-unit { font-size:' + px(40) + '; }',
+      '.feels-value { font-size:' + px(22) + '; }',
+      '.weather-description { font-size:' + px(28) + '; margin-top:' + px(8) + '; }',
 
       // Weather detail grid
-      '.weather-grid { padding:' + px(10) + ' ' + px(40) + '; gap:' + px(4) + ' 0; }',
-      '.weather-item { padding:' + px(6) + ' 0; }',
-      '.weather-label { font-size:' + px(24) + '; }',
-      '.weather-value { font-size:' + px(38) + '; }',
+      '.weather-grid { padding:' + px(10) + ' ' + px(40) + '; gap:' + px(8) + ' 0; }',
+      '.weather-item { padding:' + px(8) + ' ' + px(12) + '; }',
+      '.weather-label { font-size:' + px(22) + '; }',
+      '.weather-value { font-size:' + px(32) + '; }',
 
       // Forecast grid
       '.forecast-grid { padding:' + px(8) + ' ' + px(16) + '; }',
@@ -106,6 +124,7 @@
 
       // Icons
       '#currentIcon { margin:' + px(8) + ' auto ' + px(6) + '; }',
+      '#currentPowerIcon { width:' + px(80) + '; height:' + px(80) + '; }',
       '.forecast-icon { margin-bottom:' + px(6) + '; }',
 
       // Status
@@ -130,40 +149,66 @@
 
   <!-- Current conditions -->
   <div class="section-title">CONDIZIONI ATTUALI</div>
-  <div class="current-block">
-    <div id="currentIcon"></div>
-    <div class="current-main">
-      <span class="current-temp" id="currentTemp">--</span>
-      <span class="current-unit">°C</span>
-      <span class="current-feels" id="currentFeels">percepiti --°C</span>
+  
+  <!-- Solar Panel Power -->
+  <div class="solar-section">
+    <div class="solar-label">PRODUZIONE STIMATA</div>
+    <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
+      <div id="currentPowerIcon"></div>
+      <div style="text-align: left; display: flex; align-items: baseline; gap: 8px;">
+        <div id="currentPower" style="font-size: 48px; font-weight: bold;">--</div>
+        <div style="font-size: 28px; font-weight: bold;">kW</div>
+      </div>
     </div>
-    <div class="current-condition" id="currentCondition">---</div>
   </div>
-  <div class="weather-grid">
-    <div class="weather-item">
-      <div class="weather-label">Umidità</div>
-      <div class="weather-value" id="wHumidity">--%</div>
+  
+  <!-- Three column grid -->
+  <div class="conditions-grid">
+    <!-- Column 1: Humidity, Precipitation, UV -->
+    <div class="condition-column">
+      <div class="condition-item">
+        <div class="condition-label">Umidità</div>
+        <div class="condition-value" id="wHumidity">--%</div>
+      </div>
+      <div class="condition-item">
+        <div class="condition-label">Precipitazioni</div>
+        <div class="condition-value" id="wRain">-- mm</div>
+      </div>
+      <div class="condition-item">
+        <div class="condition-label">Indice UV</div>
+        <div class="condition-value" id="wUV">--</div>
+      </div>
     </div>
-    <div class="weather-item">
-      <div class="weather-label">Vento</div>
-      <div class="weather-value" id="wWind">-- km/h</div>
+    
+    <!-- Column 2: Weather icon, Description, Temp -->
+    <div class="condition-column center-column">
+      <div id="currentIcon" style="margin: 0 auto 12px;"></div>
+      <div class="weather-description" id="currentCondition">---</div>
+      <div style="text-align: center; margin-top: 12px;">
+        <div style="display: flex; align-items: baseline; justify-content: center; gap: 8px;">
+          <span class="temp-value" id="currentTemp">--</span>
+          <span class="temp-unit">°C</span>
+          <span class="feels-value" id="currentFeels">percepiti --°C</span>
+        </div>
+      </div>
     </div>
-    <div class="weather-item">
-      <div class="weather-label">Precipitazioni (ora)</div>
-      <div class="weather-value" id="wRain">-- mm</div>
+    
+    <!-- Column 3: Wind, Cloud cover, Irradiance -->
+    <div class="condition-column">
+      <div class="condition-item">
+        <div class="condition-label">Vento</div>
+        <div class="condition-value" id="wWind">-- km/h</div>
+      </div>
+      <div class="condition-item">
+        <div class="condition-label">Copertura nuvolosa</div>
+        <div class="condition-value" id="wCloud">--%</div>
+      </div>
+      <div class="condition-item">
+        <div class="condition-label">Irraggiamento</div>
+        <div class="condition-value" id="wGHI">-- W/m²</div>
+      </div>
     </div>
-    <div class="weather-item">
-      <div class="weather-label">Copertura nuvolosa</div>
-      <div class="weather-value" id="wCloud">--%</div>
-    </div>
-    <div class="weather-item">
-      <div class="weather-label">Indice UV</div>
-      <div class="weather-value" id="wUV">--</div>
-    </div>
-    <div class="weather-item">
-      <div class="weather-label">Irraggiamento solare</div>
-      <div class="weather-value" id="wGHI">-- W/m²</div>
-    </div>
+  </div>
   </div>
 
   <!-- 3-day forecast -->
@@ -372,6 +417,22 @@
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '">' + _ICONS[k] + '</svg>';
     }
 
+    // ===== SOLAR PANEL ICON =====
+
+    function solarPanelIcon(size) {
+      // Simple solar panel icon
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '">' +
+        '<rect x="15" y="25" width="70" height="50" fill="none" stroke="#000" stroke-width="3" rx="2"/>' +
+        '<line x1="25" y1="35" x2="25" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<line x1="35" y1="35" x2="35" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<line x1="45" y1="35" x2="45" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<line x1="55" y1="35" x2="55" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<line x1="65" y1="35" x2="65" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<line x1="75" y1="35" x2="75" y2="65" stroke="#000" stroke-width="2"/>' +
+        '<circle cx="50" cy="50" r="3" fill="#000"/>' +
+        '</svg>';
+    }
+
     // ===== CLOCK =====
 
     function updateClock() {
@@ -393,8 +454,17 @@
       var cloud  = Math.round(cur.cloud_cover);
       var uv     = cur.uv_index !== undefined ? round1(cur.uv_index) : '--';
       var ghi    = cur.shortwave_radiation !== undefined ? Math.round(cur.shortwave_radiation) : '--';
+      
+      // Calculate solar panel power (approximation)
+      // Assume 5 kW installed, power output = (GHI / 1000) * 5 kW
+      var power = '--';
+      if (ghi !== '--') {
+        power = round1((ghi / 1000) * 5);
+      }
 
-      document.getElementById('currentIcon').innerHTML        = wmoIcon(cur.weather_code, Math.round(140 * scaleFactor));
+      document.getElementById('currentPower').textContent     = power;
+      document.getElementById('currentPowerIcon').innerHTML   = solarPanelIcon(Math.round(100 * scaleFactor));
+      document.getElementById('currentIcon').innerHTML        = wmoIcon(cur.weather_code, Math.round(120 * scaleFactor));
       document.getElementById('currentTemp').textContent      = temp;
       document.getElementById('currentFeels').textContent     = 'percepiti ' + feels + '°C';
       document.getElementById('currentCondition').textContent = wmoDesc(cur.weather_code);
