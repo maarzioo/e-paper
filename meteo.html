@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" id="metaViewport" content="width=1200, height=1600">
-  <title>Meteo - Porta Nuova Torino</title>
+  <title>Meteo - Stazione Fotovoltaica Officine Edison Torino</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -140,7 +140,7 @@
 
   <!-- Header -->
   <div class="header-block">
-    <span class="location-name">PORTA NUOVA · TORINO</span>
+    <span class="location-name">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</span>
     <div>
       <span class="date" id="date">--/--/----</span>
       <span class="clock" id="clock">--:--</span>
@@ -152,7 +152,7 @@
   
   <!-- Solar Panel Power -->
   <div class="solar-section">
-    <div class="solar-label">PRODUZIONE STIMATA</div>
+    <div class="solar-label">PRODUZIONE STAZIONE FOTOVOLTAICA STIMATA</div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
       <div id="currentPowerIcon"></div>
       <div style="text-align: left; display: flex; align-items: baseline; gap: 8px;">
@@ -204,7 +204,7 @@
         <div class="condition-value" id="wCloud">--%</div>
       </div>
       <div class="condition-item">
-        <div class="condition-label">Irraggiamento</div>
+        <div class="condition-label">Irradianza</div>
         <div class="condition-value" id="wGHI">-- W/m²</div>
       </div>
     </div>
@@ -502,7 +502,7 @@
         var sunSec = daily.sunshine_duration[i];
         var sunH  = sunSec !== null ? (Math.round(sunSec / 360) / 10) : '--';
         var radSum = daily.shortwave_radiation_sum !== undefined
-                     ? round1(daily.shortwave_radiation_sum[i]) : '--';
+                     ? round1(daily.shortwave_radiation_sum[i] * 0.277778) : '--';
         var sunrise = daily.sunrise ? timeFromISO(daily.sunrise[i]) : '--';
         var sunset  = daily.sunset  ? timeFromISO(daily.sunset[i])  : '--';
 
@@ -528,13 +528,8 @@
           '</div>' +
 
           '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Ore di sole</div>' +
-            '<div class="forecast-detail-value">' + sunH + ' h</div>' +
-          '</div>' +
-
-          '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Rad. totale (PV)</div>' +
-            '<div class="forecast-detail-value">' + radSum + ' MJ/m²</div>' +
+            '<div class="forecast-detail-label">Irraggiamento giornaliero</div>' +
+            '<div class="forecast-detail-value">' + radSum + ' kWh/m²</div>' +
           '</div>' +
 
           '<div class="forecast-row">' +
