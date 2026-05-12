@@ -29,23 +29,22 @@
 
     .solar-section { display: flex; flex-direction: column; align-items: center; }
     .solar-label { font-weight: bold; color: #555; }
+    .solar-power-value { font-weight: bold; line-height: 1; }
+    .solar-power-unit { font-weight: bold; }
 
-    .conditions-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+    .conditions-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
     .condition-column { display: flex; flex-direction: column; justify-content: flex-start; padding-left: 20px; }
     .condition-column:not(:first-child) { border-left: 2px solid #ccc; }
-    .center-column { align-items: center; }
+    .center-column { align-items: center; padding-left: 0; }
     .condition-item { padding: 8px 0; }
     .condition-label { color: #555; font-weight: bold; }
     .condition-value { font-weight: bold; }
 
     .temp-value { font-weight: bold; line-height: 1; }
     .temp-unit { font-weight: bold; }
-    .feels-value { color: #555; font-weight: normal; font-size: 0.9em; }
+    .temp-row { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+    .feels-value { color: #555; font-weight: normal; }
     .weather-description { font-weight: bold; margin-top: 0px; }
-
-    .weather-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-    .weather-label { color: #555; }
-    .weather-value { font-weight: bold; }
 
     .forecast-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
     .forecast-day { border-right: 2px solid #ccc; }
@@ -93,24 +92,21 @@
 
       // Current weather - main block
       '.current-block { padding:' + px(14) + ' ' + px(40) + ' ' + px(6) + '; }',
-      '.solar-section { padding:' + px(16) + ' ' + px(40) + ' ' + px(12) + '; }',
-      '.solar-label { font-size:' + px(28) + '; margin-bottom:' + px(12) + '; }',
-      '.conditions-grid { padding:' + px(14) + ' ' + px(40) + ' ' + px(10) + '; gap:' + px(24) + '; }',
+      '.solar-section { padding:' + px(28) + ' ' + px(40) + ' ' + px(24) + '; }',
+      '.solar-label { font-size:' + px(28) + '; margin-bottom:' + px(16) + '; }',
+      '.solar-power-value { font-size:' + px(56) + '; }',
+      '.solar-power-unit { font-size:' + px(36) + '; }',
+      '.conditions-grid { padding:' + px(14) + ' ' + px(16) + ' ' + px(10) + '; gap:0; }',
       '.condition-column { padding:' + px(8) + ' 0 ' + px(8) + ' ' + px(20) + '; }',
       '.condition-column:not(:first-child) { border-left: 2px solid #ccc; }',
+      '.center-column { padding-left: 0; }',
       '.condition-item { padding:' + px(8) + ' 0; }',
       '.condition-label { font-size:' + px(22) + '; margin-bottom:' + px(4) + '; }',
       '.condition-value { font-size:' + px(32) + '; }',
-      '.temp-value { font-size:' + px(64) + '; }',
-      '.temp-unit { font-size:' + px(40) + '; }',
-      '.feels-value { font-size:' + px(22) + '; }',
+      '.temp-value { font-size:' + px(36) + '; }',
+      '.temp-unit { font-size:' + px(36) + '; }',
+      '.feels-value { font-size:' + px(22) + '; margin-top:' + px(6) + '; }',
       '.weather-description { font-size:' + px(28) + '; margin-top:' + px(8) + '; }',
-
-      // Weather detail grid
-      '.weather-grid { padding:' + px(10) + ' ' + px(40) + '; gap:' + px(8) + ' 0; }',
-      '.weather-item { padding:' + px(8) + ' ' + px(12) + '; }',
-      '.weather-label { font-size:' + px(22) + '; }',
-      '.weather-value { font-size:' + px(32) + '; }',
 
       // Forecast grid
       '.forecast-grid { padding:' + px(8) + ' ' + px(16) + '; }',
@@ -152,12 +148,12 @@
   
   <!-- Solar Panel Power -->
   <div class="solar-section">
-    <div class="solar-label">PRODUZIONE STAZIONE FOTOVOLTAICA STIMATA</div>
+    <div class="solar-label">PRODUZIONE STIMATA</div>
     <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
       <div id="currentPowerIcon"></div>
-      <div style="text-align: left; display: flex; align-items: baseline; gap: 8px;">
-        <div id="currentPower" style="font-size: 48px; font-weight: bold;">--</div>
-        <div style="font-size: 28px; font-weight: bold;">kW</div>
+      <div style="display: flex; align-items: baseline; gap: 8px;">
+        <div id="currentPower" class="solar-power-value">--</div>
+        <div class="solar-power-unit">kW</div>
       </div>
     </div>
   </div>
@@ -182,15 +178,13 @@
     
     <!-- Column 2: Weather icon, Description, Temp -->
     <div class="condition-column center-column">
-      <div id="currentIcon" style="margin: 0 auto 12px;"></div>
+      <div id="currentIcon"></div>
       <div class="weather-description" id="currentCondition">---</div>
-      <div style="text-align: center; margin-top: 12px;">
-        <div style="display: flex; align-items: baseline; justify-content: center; gap: 8px;">
-          <span class="temp-value" id="currentTemp">--</span>
-          <span class="temp-unit">°C</span>
-          <span class="feels-value" id="currentFeels">percepiti --°C</span>
-        </div>
+      <div class="temp-row">
+        <span class="temp-value" id="currentTemp">--</span>
+        <span class="temp-unit">°C</span>
       </div>
+      <div class="feels-value" id="currentFeels">percepiti --°C</div>
     </div>
     
     <!-- Column 3: Wind, Cloud cover, Irradiance -->
@@ -208,7 +202,6 @@
         <div class="condition-value" id="wGHI">-- W/m²</div>
       </div>
     </div>
-  </div>
   </div>
 
   <!-- 3-day forecast -->
@@ -237,13 +230,12 @@
       '&timezone='  + encodeURIComponent(TIMEZONE) +
       '&forecast_days=3' +
       '&current=temperature_2m,relative_humidity_2m,apparent_temperature,' +
-        'is_day,precipitation,rain,weather_code,cloud_cover,' +
+        'precipitation,weather_code,cloud_cover,' +
         'wind_speed_10m,wind_direction_10m,wind_gusts_10m,' +
         'shortwave_radiation,uv_index' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
         'precipitation_sum,precipitation_probability_max,' +
-        'wind_speed_10m_max,uv_index_max,' +
-        'sunrise,sunset,sunshine_duration,shortwave_radiation_sum';
+        'uv_index_max,sunrise,sunset,shortwave_radiation_sum';
 
     // ===== WMO WEATHER CODES (Italian) =====
 
@@ -420,16 +412,23 @@
     // ===== SOLAR PANEL ICON =====
 
     function solarPanelIcon(size) {
-      // Simple solar panel icon
+      // PV panel: outer frame + 4×3 cell grid + mounting legs
+      var s = ' stroke="#000" stroke-linecap="round"';
       return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '">' +
-        '<rect x="15" y="25" width="70" height="50" fill="none" stroke="#000" stroke-width="3" rx="2"/>' +
-        '<line x1="25" y1="35" x2="25" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<line x1="35" y1="35" x2="35" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<line x1="45" y1="35" x2="45" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<line x1="55" y1="35" x2="55" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<line x1="65" y1="35" x2="65" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<line x1="75" y1="35" x2="75" y2="65" stroke="#000" stroke-width="2"/>' +
-        '<circle cx="50" cy="50" r="3" fill="#000"/>' +
+        // Panel frame
+        '<rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/>' +
+        // Vertical cell dividers (3 internal, creating 4 columns)
+        '<line x1="29" y1="16" x2="29" y2="74"' + s + ' stroke-width="2"/>' +
+        '<line x1="50" y1="16" x2="50" y2="74"' + s + ' stroke-width="2"/>' +
+        '<line x1="71" y1="16" x2="71" y2="74"' + s + ' stroke-width="2"/>' +
+        // Horizontal cell dividers (2 internal, creating 3 rows)
+        '<line x1="8"  y1="35" x2="92" y2="35"' + s + ' stroke-width="2"/>' +
+        '<line x1="8"  y1="55" x2="92" y2="55"' + s + ' stroke-width="2"/>' +
+        // Mounting legs
+        '<line x1="28" y1="74" x2="22" y2="88"' + s + ' stroke-width="3.5"/>' +
+        '<line x1="72" y1="74" x2="78" y2="88"' + s + ' stroke-width="3.5"/>' +
+        '<line x1="16" y1="88" x2="34" y2="88"' + s + ' stroke-width="3"/>' +
+        '<line x1="66" y1="88" x2="84" y2="88"' + s + ' stroke-width="3"/>' +
         '</svg>';
     }
 
@@ -479,7 +478,7 @@
                                                                  (wgust > wspeed ? ' (raffica ' + wgust + ')' : '');
       document.getElementById('wRain').textContent            = rain + ' mm';
       document.getElementById('wCloud').textContent           = cloud + '%';
-      document.getElementById('wUV').textContent              = uv !== '--' ? uv + ' — ' + uvLevel(uv) : '--';
+      document.getElementById('wUV').textContent              = uv !== '--' ? uv + ' (' + uvLevel(uv) + ')' : '--';
       document.getElementById('wGHI').textContent             = (ghi !== '--') ? ghi + ' W/m²' : '--';
     }
 
@@ -505,8 +504,6 @@
         var precip = round1(daily.precipitation_sum[i]);
         var precProb = Math.round(daily.precipitation_probability_max[i]);
         var uvMax = round1(daily.uv_index_max[i]);
-        var sunSec = daily.sunshine_duration[i];
-        var sunH  = sunSec !== null ? (Math.round(sunSec / 360) / 10) : '--';
         var radSum = daily.shortwave_radiation_sum !== undefined
                      ? round1(daily.shortwave_radiation_sum[i] * 0.277778) : '--';
         var sunrise = daily.sunrise ? timeFromISO(daily.sunrise[i]) : '--';
