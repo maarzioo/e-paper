@@ -56,6 +56,19 @@
 
     .status-bar { color: #888; }
     .error-msg { color: #c00; font-weight: bold; }
+
+    .debug-panel {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.88); color: #0f0;
+      font-family: monospace;
+      padding: 10px 14px;
+      z-index: 9999;
+      text-align: left;
+      word-break: break-all;
+    }
+    .debug-row { margin: 3px 0; }
+    .debug-error { color: #ff5555; }
   </style>
   <script>
     // ===== RESPONSIVE SCALING =====
@@ -125,6 +138,7 @@
 
       // Status
       '.status-bar { font-size:' + px(20) + '; padding:' + px(5) + ' ' + px(40) + '; }',
+      '.debug-panel { font-size:' + px(17) + '; }',
     ].join('');
 
     var styleEl = document.createElement('style');
@@ -216,6 +230,17 @@
     <span id="statusMsg"></span>
   </div>
 
+  <!-- Debug panel: visible only with ?debug=1 -->
+  <div class="debug-panel" id="debugPanel">
+    <div class="debug-row" id="dbgDims"></div>
+    <div class="debug-row" id="dbgOnline"></div>
+    <div class="debug-row" id="dbgFetch"></div>
+    <div class="debug-row" id="dbgReload"></div>
+    <div class="debug-row" id="dbgAPI"></div>
+    <div class="debug-row" id="dbgUA"></div>
+    <div class="debug-row debug-error" id="dbgError"></div>
+  </div>
+
   <script>
     // ===== CONFIGURATION =====
 
@@ -223,6 +248,8 @@
     var LONGITUDE = 7.656264472723151;
     var TIMEZONE  = 'Europe/Rome';
     var WEATHER_REFRESH_MS = 60 * 60 * 1000; // 1 hour
+    var PAGE_RELOAD_MS     = 10 * 60 * 1000; // 10 minutes
+    var IS_DEBUG = getQueryParam('debug') === '1';
 
     var WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast' +
       '?latitude='  + LATITUDE +
@@ -282,6 +309,37 @@
       if (n <= 7)  return 'Alto';
       if (n <= 10) return 'Molto alto';
       return 'Estremo';
+    }
+
+    // ===== DEBUG PANEL =====
+
+    var _dbgFetchStatus = 'non ancora eseguito';
+    var _dbgLastError   = '';
+
+    window.onerror = function(msg, src, line) {
+      _dbgLastError = msg + ' (' + (src || '').split('/').pop() + ':' + line + ')';
+      updateDebug();
+    };
+
+    function updateDebug() {
+      if (!IS_DEBUG) return;
+      var panel = document.getElementById('debugPanel');
+      if (!panel) return;
+      panel.style.display = 'block';
+      document.getElementById('dbgDims').textContent =
+        'Display: ' + screenW + 'x' + screenH +
+        ' | scale: ' + scaleFactor.toFixed(3) +
+        ' | innerWindow: ' + window.innerWidth + 'x' + window.innerHeight;
+      document.getElementById('dbgOnline').textContent =
+        'Online: ' + navigator.onLine +
+        ' | ' + new Date().toLocaleTimeString();
+      document.getElementById('dbgFetch').textContent  = 'Fetch: ' + _dbgFetchStatus;
+      document.getElementById('dbgReload').textContent =
+        'Auto-reload: ogni ' + (PAGE_RELOAD_MS / 60000) + ' min';
+      document.getElementById('dbgAPI').textContent    = 'API: ' + WEATHER_API_URL;
+      document.getElementById('dbgUA').textContent     = 'UA: ' + navigator.userAgent;
+      document.getElementById('dbgError').textContent  =
+        _dbgLastError ? 'JS ERR: ' + _dbgLastError : '';
     }
 
     // ===== HELPERS =====
@@ -552,6 +610,7 @@
 
       fetch(WEATHER_API_URL)
         .then(function(resp) {
+          _dbgFetchStatus = 'HTTP ' + resp.status + (resp.ok ? ' OK' : ' ERRORE');
           if (!resp.ok) {
             throw new Error('HTTP ' + resp.status);
           }
@@ -559,17 +618,23 @@
         })
         .then(function(data) {
           if (data.error) {
+            _dbgFetchStatus = 'API error: ' + (data.reason || 'sconosciuto');
             throw new Error(data.reason || 'API error');
           }
           renderCurrent(data.current);
           renderForecast(data.daily);
           document.getElementById('lastUpdated').textContent = formatTime(new Date());
           document.getElementById('statusMsg').textContent   = '';
+          updateDebug();
         })
         .catch(function(err) {
+          if (_dbgFetchStatus === 'non ancora eseguito' || _dbgFetchStatus.indexOf('OK') === -1) {
+            _dbgFetchStatus = 'ERRORE: ' + err.message;
+          }
           document.getElementById('statusMsg').textContent = 'Errore dati meteo';
           document.getElementById('statusMsg').className   = 'error-msg';
           console.error('Weather fetch error:', err);
+          updateDebug();
         });
     }
 
@@ -580,6 +645,10 @@
 
     fetchWeather();
     setInterval(fetchWeather, WEATHER_REFRESH_MS);
+
+    setInterval(function() { location.reload(); }, PAGE_RELOAD_MS);
+
+    updateDebug();
   </script>
 
 </body>
