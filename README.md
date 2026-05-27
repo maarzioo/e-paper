@@ -1,78 +1,116 @@
 # Dashboard Meteo — Stazione Fotovoltaica
 
-Dashboard meteo a pagina singola pensata per un display e-paper (1200 × 1600 px).  
-Mostra le condizioni meteo attuali, la stima di produzione del pannello fotovoltaico e le previsioni a 3 giorni per la sede di **Officine Edison a Torino**.
+Dashboard meteo per display e-ink industriale **GDS ETL32002** installato sul tetto di **Officine Edison a Torino** (2560 × 1440 px, landscape).
 
-Non richiede build, nessuna dipendenza, nessuna chiave API.
+Mostra condizioni meteo attuali, stima di produzione del pannello fotovoltaico e previsioni a 3 giorni.
+
+---
+
+## Architettura
+
+```
+GitHub Actions (ogni ora)
+  → generate.py scarica Open-Meteo, calcola produzione FV
+  → genera index.html statico con dati già incorporati
+  → commit + push automatico su GitHub Pages
+
+Display e-ink
+  → carica index.html (nessuna chiamata API lato browser)
+  → clock aggiornato ogni minuto via JS ES5
+  → pagina si ricarica automaticamente ogni ora (meta refresh)
+```
+
+Il browser del dispositivo gira su **Qt WebKit 538.1** (Safari ~7, 2013): l'HTML generato non usa `fetch`, `Promise`, o sintassi ES6+.
 
 ---
 
 ## Funzionalità
 
 - **Condizioni attuali** — temperatura, temperatura percepita, umidità, precipitazioni, vento (velocità, direzione, raffiche), copertura nuvolosa, indice UV, irradianza (W/m²)
-- **Stima produzione FV** — calcolo fisico in tempo reale basato su irradianza e temperatura
+- **Stima produzione FV** — modello termico standard calcolato lato Python
 - **Previsioni a 3 giorni** — icona meteo, descrizione, min/max, precipitazioni, indice UV massimo, irraggiamento giornaliero, alba e tramonto
-- **Aggiornamento automatico** ogni ora tramite [Open-Meteo](https://open-meteo.com/) (API gratuita, senza registrazione)
-- **Orologio** aggiornato al secondo
-- **Scaling responsive** tramite parametri URL `?w=&h=`
+- **Orologio** aggiornato al minuto (rispetta i limiti di refresh e-ink)
+- **Scaling responsivo** tramite parametri URL `?w=&h=`
 
 ---
 
 ## Modello di stima della potenza FV
-
-La potenza istantanea viene calcolata con il modello termico standard:
 
 ```
 T_mod = T_amb + (25 / 800) × G
 P     = P_stc × (G / G_stc) × (1 + γ × (T_mod − T_stc))
 ```
 
-| Parametro | Valore    | Descrizione                        |
-|-----------|-----------|------------------------------------|
-| `P_stc`   | 1.445 kW  | Potenza nominale del pannello      |
-| `G_stc`   | 1000 W/m² | Irradianza in condizioni standard  |
-| `T_stc`   | 25 °C     | Temperatura in condizioni standard |
-| `γ`       | −0.0029/°C| Coefficiente termico di potenza    |
-
-`G` e `T_amb` vengono letti in tempo reale dall'API meteo.  
-Per adattare la dashboard a un impianto diverso, modifica `P_STC` in `index.html`.
+| Parametro | Valore     | Descrizione                        |
+|-----------|------------|------------------------------------|
+| `P_STC`   | 1.445 kW   | Potenza nominale del pannello      |
+| `G_STC`   | 1000 W/m²  | Irradianza in condizioni standard  |
+| `T_STC`   | 25 °C      | Temperatura in condizioni standard |
+| `γ`       | −0.0029/°C | Coefficiente termico di potenza    |
 
 ---
 
 ## Configurazione
 
-Tutti i parametri configurabili si trovano nella sezione `CONFIGURATION` di `index.html`:
+Tutti i parametri si trovano in `config.py`:
 
-```js
-var LATITUDE  = 45.06746916243669;
-var LONGITUDE = 7.656264472723151;
-var TIMEZONE  = 'Europe/Rome';
-var WEATHER_REFRESH_MS = 60 * 60 * 1000; // 1 ora
+```python
+# Coordinate e fuso orario
+LATITUDE  = 45.06746916243669
+LONGITUDE = 7.656264472723151
+TIMEZONE  = 'Europe/Rome'
+
+# Pannello FV
+P_STC = 1.445  # kW
+
+# Risoluzione display base
+DISPLAY_W = 2560
+DISPLAY_H  = 1440
 ```
 
-E nella funzione `renderCurrent()`:
+### Feature flags
 
-```js
-var P_STC = 1.445; // kW — potenza nominale del pannello
+Abilitare una feature alla volta per testare la compatibilità con il dispositivo:
+
+```python
+ENABLE_SOLAR    = True    # sezione produzione FV
+ENABLE_FORECAST = True    # previsioni 3 giorni
+ENABLE_CLOCK    = True    # clock JS minuto-level
+SHOW_ICONS      = True    # icone SVG inline
+CSS_LEVEL       = 'basic' # 'basic' (CSS table) | 'flexbox'
+DEBUG           = False   # footer diagnostico esteso
 ```
 
 ---
 
 ## Scaling per display
 
-La dashboard è progettata per una risoluzione base di 1200 × 1600 px.  
-Per adattarla a display di dimensioni diverse, passa le dimensioni reali come parametri URL:
+La dashboard usa `DISPLAY_W × DISPLAY_H` come dimensioni base. Il JS in `<head>` legge i parametri URL e scala tutto proporzionalmente:
 
 ```
-index.html?w=800&h=1200
+https://sito.github.io/e-paper/?w=1920&h=1080
 ```
 
-Tutti i font e gli spaziature vengono scalati proporzionalmente.
+Senza parametri usa i valori di default da `config.py`.
+
+---
+
+## Esecuzione locale
+
+```bash
+python3 generate.py
+```
+
+Nessuna dipendenza esterna: solo stdlib Python 3. Genera `index.html` con dati meteo reali.
 
 ---
 
 ## Struttura del progetto
 
 ```
-index.html   — unico file, auto-contenuto (HTML + CSS + JS inline)
+config.py                        — parametri e feature flags
+core.py                          — logica: fetch, calcolo FV, generazione HTML
+generate.py                      — entry point (locale e CI)
+index.html                       — output generato automaticamente
+.github/workflows/update.yml     — GitHub Actions: rigenera ogni ora
 ```
