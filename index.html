@@ -2,654 +2,136 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" id="metaViewport" content="width=1200, height=1600">
-  <title>Meteo - Stazione Fotovoltaica Officine Edison Torino</title>
+  <meta http-equiv="refresh" content="3600">
+  <meta name="viewport" content="width=2560, height=1440">
+  <title>Meteo — Officine Edison Torino</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #fff;
-      color: #000;
-      font-family: Arial, Helvetica, sans-serif;
-      overflow: hidden;
-      text-align: center;
-    }
-
-    .header-block { }
-    .location-name { font-weight: bold; display: block; }
-    .date { font-weight: bold; }
-    .clock { font-weight: bold; }
-
-    .section-title {
-      font-weight: bold;
-      font-style: italic;
-      border-top: 4px solid #000;
-      border-bottom: 2px solid #000;
-    }
-
-    .solar-section { display: flex; flex-direction: column; align-items: center; }
-    .solar-label { font-weight: bold; color: #555; }
-    .solar-power-value { font-weight: bold; line-height: 1; }
-    .solar-power-unit { font-weight: bold; }
-
-    .conditions-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
-    .condition-column { display: flex; flex-direction: column; justify-content: flex-start; padding-left: 20px; }
-    .condition-column:not(:first-child) { border-left: 2px solid #ccc; }
-    .center-column { align-items: center; padding-left: 0; }
-    .condition-item { padding: 8px 0; }
-    .condition-label { color: #555; font-weight: bold; }
-    .condition-value { font-weight: bold; }
-
-    .temp-value { font-weight: bold; line-height: 1; }
-    .temp-unit { font-weight: bold; }
-    .temp-row { display: flex; align-items: baseline; justify-content: center; gap: 6px; }
-    .feels-value { color: #555; font-weight: normal; }
-    .weather-description { font-weight: bold; margin-top: 0px; }
-
-    .forecast-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; }
-    .forecast-day { border-right: 2px solid #ccc; }
-    .forecast-day:last-child { border-right: none; }
-    .forecast-day-name { font-weight: bold; text-transform: uppercase; }
-    .forecast-temps { font-weight: bold; }
-    .forecast-detail-label { color: #666; }
-    .forecast-detail-value { font-weight: bold; }
-
-    .status-bar { color: #888; }
-    .error-msg { color: #c00; font-weight: bold; }
-
-    .debug-panel {
-      display: none;
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(0,0,0,0.88); color: #0f0;
-      font-family: monospace;
-      padding: 10px 14px;
-      z-index: 9999;
-      text-align: left;
-      word-break: break-all;
-    }
-    .debug-row { margin: 3px 0; }
-    .debug-error { color: #ff5555; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #fff; color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  width: 2560px; overflow: hidden;
+}
+.header {
+  padding: 24px 48px 16px; text-align: center;
+  border-bottom: 3px solid #000;
+}
+.location { font-size: 56px; font-weight: bold; letter-spacing: 2px; }
+.header-sub { font-size: 40px; margin-top: 8px; }
+.clock { font-weight: bold; }
+.datestamp { color: #444; margin-right: 24px; }
+.section-title {
+  font-size: 38px; font-weight: bold; font-style: italic;
+  border-top: 4px solid #000; border-bottom: 2px solid #000;
+  padding: 10px 48px; text-align: center;
+}
+.solar-section { text-align: center; padding: 18px 48px; }
+.solar-label { font-size: 30px; font-weight: bold; color: #444; margin-bottom: 10px; }
+.solar-power { font-size: 80px; font-weight: bold; line-height: 1; }
+.solar-unit  { font-size: 44px; font-weight: bold; }
+.col-left  { padding: 16px 32px; vertical-align: top; }
+.col-center { text-align: center; padding: 16px 0; vertical-align: top;
+  border-left: 2px solid #ccc; border-right: 2px solid #ccc; }
+.col-right { padding: 16px 32px; vertical-align: top; }
+.item { padding: 10px 0; }
+.label { font-size: 28px; color: #444; font-weight: bold; margin-bottom: 4px; }
+.value { font-size: 40px; font-weight: bold; }
+.temp-big  { font-size: 96px; font-weight: bold; line-height: 1; }
+.temp-unit { font-size: 52px; font-weight: bold; }
+.feels    { font-size: 30px; color: #444; margin-top: 6px; }
+.cond-desc { font-size: 36px; font-weight: bold; margin-top: 8px; }
+.forecast-day { padding: 12px 24px; vertical-align: top; }
+.f-day-name { font-size: 42px; font-weight: bold; text-transform: uppercase; }
+.f-cond     { font-size: 26px; margin-top: 4px; line-height: 1.3; }
+.f-temps    { font-size: 50px; font-weight: bold; margin-top: 8px; }
+.f-row      { margin-top: 6px; }
+.f-label    { font-size: 24px; color: #444; }
+.f-value    { font-size: 30px; font-weight: bold; }
+.footer {
+  font-size: 24px; color: #444;
+  padding: 8px 48px; border-top: 2px solid #000; text-align: center;
+}
+.conditions-wrap { display: table; width: 100%; border-collapse: collapse; }
+.col { display: table-cell; width: 33.33%; }
+.forecast-wrap { display: table; width: 100%; border-collapse: collapse; }
+.forecast-day { display: table-cell; width: 33.33%; border-right: 2px solid #ccc; }
+.forecast-day:last-child { border-right: none; }
   </style>
-  <script>
-    // ===== RESPONSIVE SCALING =====
-
-    function getQueryParam(name) {
-      var match = RegExp('[?&]' + name + '=([^&]*)').exec(window.location.search);
-      return match ? decodeURIComponent(match[1]) : null;
-    }
-
-    var BASE_W = 1200;
-    var BASE_H = 1600;
-    var screenW = parseInt(getQueryParam('w'), 10) || BASE_W;
-    var screenH = parseInt(getQueryParam('h'), 10) || BASE_H;
-    var scaleFactor = Math.min(screenW / BASE_W, screenH / BASE_H);
-
-    function px(base) { return Math.round(base * scaleFactor) + 'px'; }
-
-    var metaViewport = document.getElementById('metaViewport');
-    if (metaViewport) {
-      metaViewport.setAttribute('content', 'width=' + screenW + ', height=' + screenH);
-    }
-
-    var dynamicCSS = [
-      'body { width:' + screenW + 'px; height:' + screenH + 'px; }',
-
-      // Header
-      '.header-block { padding:' + px(22) + ' ' + px(40) + ' ' + px(14) + ' ' + px(40) + '; }',
-      '.location-name { font-size:' + px(50) + '; letter-spacing:' + px(2) + '; }',
-      '.date { font-size:' + px(38) + '; }',
-      '.clock { font-size:' + px(58) + '; margin-left:' + px(16) + '; }',
-
-      // Section titles
-      '.section-title { font-size:' + px(30) + '; padding:' + px(8) + ' ' + px(40) + '; }',
-
-      // Current weather - main block
-      '.current-block { padding:' + px(14) + ' ' + px(40) + ' ' + px(6) + '; }',
-      '.solar-section { padding:' + px(28) + ' ' + px(40) + ' ' + px(24) + '; }',
-      '.solar-label { font-size:' + px(28) + '; margin-bottom:' + px(16) + '; }',
-      '.solar-power-value { font-size:' + px(56) + '; }',
-      '.solar-power-unit { font-size:' + px(36) + '; }',
-      '.conditions-grid { padding:' + px(14) + ' ' + px(16) + ' ' + px(10) + '; gap:0; }',
-      '.condition-column { padding:' + px(8) + ' 0 ' + px(8) + ' ' + px(20) + '; }',
-      '.condition-column:not(:first-child) { border-left: 2px solid #ccc; }',
-      '.center-column { padding-left: 0; }',
-      '.condition-item { padding:' + px(8) + ' 0; }',
-      '.condition-label { font-size:' + px(22) + '; margin-bottom:' + px(4) + '; }',
-      '.condition-value { font-size:' + px(32) + '; }',
-      '.temp-value { font-size:' + px(36) + '; }',
-      '.temp-unit { font-size:' + px(36) + '; }',
-      '.feels-value { font-size:' + px(22) + '; margin-top:' + px(6) + '; }',
-      '.weather-description { font-size:' + px(28) + '; margin-top:' + px(8) + '; }',
-
-      // Forecast grid
-      '.forecast-grid { padding:' + px(8) + ' ' + px(16) + '; }',
-      '.forecast-day { padding:' + px(8) + ' ' + px(16) + '; }',
-      '.forecast-day-name { font-size:' + px(32) + '; }',
-      '.forecast-condition { font-size:' + px(22) + '; margin-top:' + px(4) + '; line-height:1.2; }',
-      '.forecast-temps { font-size:' + px(42) + '; margin-top:' + px(8) + '; }',
-      '.forecast-row { margin-top:' + px(4) + '; }',
-      '.forecast-detail-label { font-size:' + px(22) + '; }',
-      '.forecast-detail-value { font-size:' + px(28) + '; }',
-
-      // Icons
-      '#currentIcon { margin:' + px(8) + ' auto ' + px(6) + '; }',
-      '#currentPowerIcon { width:' + px(80) + '; height:' + px(80) + '; }',
-      '.forecast-icon { margin-bottom:' + px(6) + '; }',
-
-      // Status
-      '.status-bar { font-size:' + px(20) + '; padding:' + px(5) + ' ' + px(40) + '; }',
-      '.debug-panel { font-size:' + px(17) + '; }',
-    ].join('');
-
-    var styleEl = document.createElement('style');
-    styleEl.appendChild(document.createTextNode(dynamicCSS));
-    document.head.appendChild(styleEl);
-  </script>
 </head>
 <body>
-
-  <!-- Header -->
-  <div class="header-block">
-    <span class="location-name">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</span>
-    <div>
-      <span class="date" id="date">--/--/----</span>
-      <span class="clock" id="clock">--:--</span>
-    </div>
+  <div class="header">
+    <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
+    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 27 Mag 2026</span><span class="clock" id="clock-time">18:00</span></div>
   </div>
-
-  <!-- Current conditions -->
   <div class="section-title">CONDIZIONI ATTUALI</div>
-  
-  <!-- Solar Panel Power -->
-  <div class="solar-section">
-    <div class="solar-label">PRODUZIONE STIMATA</div>
-    <div style="display: flex; align-items: center; justify-content: center; gap: 16px;">
-      <div id="currentPowerIcon"></div>
-      <div style="display: flex; align-items: baseline; gap: 8px;">
-        <div id="currentPower" class="solar-power-value">--</div>
-        <div class="solar-power-unit">kW</div>
-      </div>
-    </div>
+<div class="solar-section">
+  <div class="solar-label">PRODUZIONE STIMATA</div>
+  <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="90" height="90"><rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/><line x1="29" y1="16" x2="29" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="50" y1="16" x2="50" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="71" y1="16" x2="71" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="35" x2="92" y2="35" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="55" x2="92" y2="55" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="28" y1="74" x2="22" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="72" y1="74" x2="78" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="16" y1="88" x2="34" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/><line x1="66" y1="88" x2="84" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/></svg>  <span class="solar-power">0.6</span>  <span class="solar-unit"> kW</span></div>
+</div>
+<div class="conditions-wrap">
+  <div class="col col-left">
+    <div class="item"><div class="label">Umidità</div><div class="value">23%</div></div>
+    <div class="item"><div class="label">Precipitazioni</div><div class="value">0.0 mm</div></div>
+    <div class="item"><div class="label">Indice UV</div><div class="value">3.6 (Moderato)</div></div>
   </div>
-  
-  <!-- Three column grid -->
-  <div class="conditions-grid">
-    <!-- Column 1: Humidity, Precipitation, UV -->
-    <div class="condition-column">
-      <div class="condition-item">
-        <div class="condition-label">Umidità</div>
-        <div class="condition-value" id="wHumidity">--%</div>
-      </div>
-      <div class="condition-item">
-        <div class="condition-label">Precipitazioni</div>
-        <div class="condition-value" id="wRain">-- mm</div>
-      </div>
-      <div class="condition-item">
-        <div class="condition-label">Indice UV</div>
-        <div class="condition-value" id="wUV">--</div>
-      </div>
-    </div>
-    
-    <!-- Column 2: Weather icon, Description, Temp -->
-    <div class="condition-column center-column">
-      <div id="currentIcon"></div>
-      <div class="weather-description" id="currentCondition">---</div>
-      <div class="temp-row">
-        <span class="temp-value" id="currentTemp">--</span>
-        <span class="temp-unit">°C</span>
-      </div>
-      <div class="feels-value" id="currentFeels">percepiti --°C</div>
-    </div>
-    
-    <!-- Column 3: Wind, Cloud cover, Irradiance -->
-    <div class="condition-column">
-      <div class="condition-item">
-        <div class="condition-label">Vento</div>
-        <div class="condition-value" id="wWind">-- km/h</div>
-      </div>
-      <div class="condition-item">
-        <div class="condition-label">Copertura nuvolosa</div>
-        <div class="condition-value" id="wCloud">--%</div>
-      </div>
-      <div class="condition-item">
-        <div class="condition-label">Irradianza</div>
-        <div class="condition-value" id="wGHI">-- W/m²</div>
-      </div>
-    </div>
+  <div class="col col-center">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="130" height="130"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="cond-desc">Coperto</div>
+    <div><span class="temp-big">34.4</span><span class="temp-unit">°C</span></div>
+    <div class="feels">percepiti 33.1°C</div>
   </div>
-
-  <!-- 3-day forecast -->
-  <div class="section-title">PREVISIONI</div>
-  <div class="forecast-grid" id="forecastGrid">
-    <!-- populated by JS -->
+  <div class="col col-right">
+    <div class="item"><div class="label">Vento</div><div class="value">9 km/h SSE (raffica 16)</div></div>
+    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">100%</div></div>
+    <div class="item"><div class="label">Irradianza</div><div class="value">436 W/m²</div></div>
   </div>
-
-  <div class="status-bar">
-    Aggiornato: <span id="lastUpdated">--:--</span>
-    &nbsp;|&nbsp;
-    <span id="statusMsg"></span>
-  </div>
-
-  <!-- Debug panel: visible only with ?debug=1 -->
-  <div class="debug-panel" id="debugPanel">
-    <div class="debug-row" id="dbgDims"></div>
-    <div class="debug-row" id="dbgOnline"></div>
-    <div class="debug-row" id="dbgFetch"></div>
-    <div class="debug-row" id="dbgReload"></div>
-    <div class="debug-row" id="dbgAPI"></div>
-    <div class="debug-row" id="dbgUA"></div>
-    <div class="debug-row debug-error" id="dbgError"></div>
-  </div>
-
-  <script>
-    // ===== CONFIGURATION =====
-
-    var LATITUDE  = 45.06746916243669;
-    var LONGITUDE = 7.656264472723151;
-    var TIMEZONE  = 'Europe/Rome';
-    var WEATHER_REFRESH_MS = 60 * 60 * 1000; // 1 hour
-    var PAGE_RELOAD_MS     = 10 * 60 * 1000; // 10 minutes
-    var IS_DEBUG = getQueryParam('debug') === '1';
-
-    var WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast' +
-      '?latitude='  + LATITUDE +
-      '&longitude=' + LONGITUDE +
-      '&timezone='  + encodeURIComponent(TIMEZONE) +
-      '&forecast_days=3' +
-      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,' +
-        'precipitation,weather_code,cloud_cover,' +
-        'wind_speed_10m,wind_direction_10m,wind_gusts_10m,' +
-        'shortwave_radiation,uv_index' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,' +
-        'precipitation_sum,precipitation_probability_max,' +
-        'uv_index_max,sunrise,sunset,shortwave_radiation_sum';
-
-    // ===== WMO WEATHER CODES (Italian) =====
-
-    var WMO = {
-      0:  'Cielo sereno',
-      1:  'Prevalentemente sereno',
-      2:  'Parzialmente nuvoloso',
-      3:  'Coperto',
-      45: 'Nebbia',
-      48: 'Nebbia con brina',
-      51: 'Pioggerella leggera',
-      53: 'Pioggerella moderata',
-      55: 'Pioggerella intensa',
-      56: 'Pioggerella gelata lieve',
-      57: 'Pioggerella gelata intensa',
-      61: 'Pioggia leggera',
-      63: 'Pioggia moderata',
-      65: 'Pioggia forte',
-      66: 'Pioggia gelata leggera',
-      67: 'Pioggia gelata forte',
-      71: 'Neve leggera',
-      73: 'Neve moderata',
-      75: 'Neve forte',
-      77: 'Granelli di neve',
-      80: 'Rovescio leggero',
-      81: 'Rovescio moderato',
-      82: 'Rovescio violento',
-      85: 'Rovescio di neve lieve',
-      86: 'Rovescio di neve forte',
-      95: 'Temporale',
-      96: 'Temporale con grandine lieve',
-      99: 'Temporale con grandine forte'
-    };
-
-    function wmoDesc(code) {
-      return WMO[code] !== undefined ? WMO[code] : ('Cond. ' + code);
-    }
-
-    function uvLevel(val) {
-      var n = parseFloat(val);
-      if (isNaN(n)) return '';
-      if (n <= 2)  return 'Basso';
-      if (n <= 5)  return 'Moderato';
-      if (n <= 7)  return 'Alto';
-      if (n <= 10) return 'Molto alto';
-      return 'Estremo';
-    }
-
-    // ===== DEBUG PANEL =====
-
-    var _dbgFetchStatus = 'non ancora eseguito';
-    var _dbgLastError   = '';
-
-    window.onerror = function(msg, src, line) {
-      _dbgLastError = msg + ' (' + (src || '').split('/').pop() + ':' + line + ')';
-      updateDebug();
-    };
-
-    function updateDebug() {
-      if (!IS_DEBUG) return;
-      var panel = document.getElementById('debugPanel');
-      if (!panel) return;
-      panel.style.display = 'block';
-      document.getElementById('dbgDims').textContent =
-        'Display: ' + screenW + 'x' + screenH +
-        ' | scale: ' + scaleFactor.toFixed(3) +
-        ' | innerWindow: ' + window.innerWidth + 'x' + window.innerHeight;
-      document.getElementById('dbgOnline').textContent =
-        'Online: ' + navigator.onLine +
-        ' | ' + new Date().toLocaleTimeString();
-      document.getElementById('dbgFetch').textContent  = 'Fetch: ' + _dbgFetchStatus;
-      document.getElementById('dbgReload').textContent =
-        'Auto-reload: ogni ' + (PAGE_RELOAD_MS / 60000) + ' min';
-      document.getElementById('dbgAPI').textContent    = 'API: ' + WEATHER_API_URL;
-      document.getElementById('dbgUA').textContent     = 'UA: ' + navigator.userAgent;
-      document.getElementById('dbgError').textContent  =
-        _dbgLastError ? 'JS ERR: ' + _dbgLastError : '';
-    }
-
-    // ===== HELPERS =====
-
-    var IT_DAYS = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
-
-    function padStart(s, len, ch) {
-      s = String(s);
-      while (s.length < len) { s = ch + s; }
-      return s;
-    }
-
-    function formatTime(date) {
-      return padStart(date.getHours(), 2, '0') + ':' + padStart(date.getMinutes(), 2, '0');
-    }
-
-    function formatDate(date) {
-      return padStart(date.getDate(), 2, '0') + '/' +
-             padStart(date.getMonth() + 1, 2, '0') + '/' +
-             date.getFullYear();
-    }
-
-    function windDir(deg) {
-      var dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
-      return dirs[Math.round(deg / 22.5) % 16];
-    }
-
-    function round1(v) { return Math.round(v * 10) / 10; }
-
-    function timeFromISO(iso) {
-      // "2026-04-30T06:14" -> "06:14"
-      var t = iso.split('T');
-      return t.length > 1 ? t[1].substring(0, 5) : iso;
-    }
-
-    function dayNameFromISO(iso) {
-      // "2026-04-30" -> day-of-week
-      var parts = iso.split('-');
-      var d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
-      return IT_DAYS[d.getDay()];
-    }
-
-    // ===== WEATHER ICONS (inline B&W SVG) =====
-
-    var _S = ' stroke="#000" stroke-linecap="round" stroke-linejoin="round"';
-
-    var _SUN =
-      '<circle cx="50" cy="50" r="20" fill="none" stroke="#000" stroke-width="5"/>' +
-      '<line x1="50" y1="8"  x2="50" y2="22"' + _S + ' stroke-width="4"/>' +
-      '<line x1="50" y1="78" x2="50" y2="92"' + _S + ' stroke-width="4"/>' +
-      '<line x1="8"  y1="50" x2="22" y2="50"' + _S + ' stroke-width="4"/>' +
-      '<line x1="78" y1="50" x2="92" y2="50"' + _S + ' stroke-width="4"/>' +
-      '<line x1="20" y1="20" x2="30" y2="30"' + _S + ' stroke-width="4"/>' +
-      '<line x1="70" y1="70" x2="80" y2="80"' + _S + ' stroke-width="4"/>' +
-      '<line x1="80" y1="20" x2="70" y2="30"' + _S + ' stroke-width="4"/>' +
-      '<line x1="20" y1="80" x2="30" y2="70"' + _S + ' stroke-width="4"/>';
-
-    var _CLOUD =
-      '<path d="M14,55 Q2,55 2,42 Q2,30 14,28 Q15,14 30,14 Q41,14 47,23 Q57,19 65,27 Q78,27 78,41 Q78,55 63,55Z"' +
-      ' fill="none" stroke="#000" stroke-width="4.5"' + _S + '/>';
-
-    var _CLOUD_BIG =
-      '<path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z"' +
-      ' fill="none" stroke="#000" stroke-width="5"' + _S + '/>';
-
-    function _rl(x1, y1, x2, y2) {
-      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#000" stroke-width="4" stroke-linecap="round"/>';
-    }
-
-    function _sf(cx, cy) {
-      return '<line x1="' + (cx-9)  + '" y1="' + cy      + '" x2="' + (cx+9)  + '" y2="' + cy      + '" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
-             '<line x1="' + (cx-5)  + '" y1="' + (cy+8)  + '" x2="' + (cx+5)  + '" y2="' + (cy-8)  + '" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>' +
-             '<line x1="' + (cx+5)  + '" y1="' + (cy+8)  + '" x2="' + (cx-5)  + '" y2="' + (cy-8)  + '" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>';
-    }
-
-    var _ICONS = {
-      clear:
-        _SUN,
-      partly:
-        '<circle cx="35" cy="32" r="13" fill="none" stroke="#000" stroke-width="4"/>' +
-        '<line x1="35" y1="11" x2="35" y2="16"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="35" y1="48" x2="35" y2="53"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="14" y1="32" x2="19" y2="32"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="51" y1="32" x2="56" y2="32"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="21" y1="18" x2="25" y2="22"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="49" y1="18" x2="45" y2="22"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="21" y1="46" x2="25" y2="42"' + _S + ' stroke-width="3.5"/>' +
-        '<line x1="49" y1="46" x2="45" y2="42"' + _S + ' stroke-width="3.5"/>' +
-        '<path d="M22,78 Q10,78 10,65 Q10,53 22,51 Q23,37 38,37 Q49,37 54,46 Q64,42 72,50 Q85,50 85,64 Q85,78 70,78Z"' +
-        ' fill="white" stroke="#000" stroke-width="4"' + _S + '/>',
-      overcast:
-        _CLOUD_BIG,
-      fog:
-        '<line x1="10" y1="28" x2="90" y2="28" stroke="#000" stroke-width="5" stroke-linecap="round"/>' +
-        '<line x1="15" y1="50" x2="85" y2="50" stroke="#000" stroke-width="5" stroke-linecap="round"/>' +
-        '<line x1="10" y1="72" x2="90" y2="72" stroke="#000" stroke-width="5" stroke-linecap="round"/>',
-      drizzle:
-        _CLOUD + _rl(28,63,25,73) + _rl(46,63,43,73) + _rl(64,63,61,73),
-      rain:
-        _CLOUD + _rl(28,63,22,83) + _rl(46,63,40,83) + _rl(64,63,58,83),
-      snow:
-        _CLOUD + _sf(27,74) + _sf(50,78) + _sf(73,74),
-      showers:
-        _CLOUD + _rl(20,60,13,82) + _rl(34,60,27,82) + _rl(48,60,41,82) + _rl(62,60,55,82) + _rl(76,60,69,82),
-      snow_showers:
-        _CLOUD + _sf(27,71) + _sf(50,76) + _sf(73,71),
-      thunderstorm:
-        _CLOUD +
-        '<polyline points="55,55 44,72 53,72 42,92" fill="none" stroke="#000" stroke-width="5"' + _S + '/>'
-    };
-
-    function wmoIcon(code, size) {
-      var k;
-      if      (code <= 1)               { k = 'clear'; }
-      else if (code === 2)              { k = 'partly'; }
-      else if (code === 3)              { k = 'overcast'; }
-      else if (code >= 45 && code <= 48){ k = 'fog'; }
-      else if (code >= 51 && code <= 57){ k = 'drizzle'; }
-      else if (code >= 61 && code <= 67){ k = 'rain'; }
-      else if (code >= 71 && code <= 77){ k = 'snow'; }
-      else if (code >= 80 && code <= 82){ k = 'showers'; }
-      else if (code >= 85 && code <= 86){ k = 'snow_showers'; }
-      else if (code >= 95)              { k = 'thunderstorm'; }
-      else                              { k = 'overcast'; }
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '">' + _ICONS[k] + '</svg>';
-    }
-
-    // ===== SOLAR PANEL ICON =====
-
-    function solarPanelIcon(size) {
-      // PV panel: outer frame + 4×3 cell grid + mounting legs
-      var s = ' stroke="#000" stroke-linecap="round"';
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + size + '" height="' + size + '">' +
-        // Panel frame
-        '<rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/>' +
-        // Vertical cell dividers (3 internal, creating 4 columns)
-        '<line x1="29" y1="16" x2="29" y2="74"' + s + ' stroke-width="2"/>' +
-        '<line x1="50" y1="16" x2="50" y2="74"' + s + ' stroke-width="2"/>' +
-        '<line x1="71" y1="16" x2="71" y2="74"' + s + ' stroke-width="2"/>' +
-        // Horizontal cell dividers (2 internal, creating 3 rows)
-        '<line x1="8"  y1="35" x2="92" y2="35"' + s + ' stroke-width="2"/>' +
-        '<line x1="8"  y1="55" x2="92" y2="55"' + s + ' stroke-width="2"/>' +
-        // Mounting legs
-        '<line x1="28" y1="74" x2="22" y2="88"' + s + ' stroke-width="3.5"/>' +
-        '<line x1="72" y1="74" x2="78" y2="88"' + s + ' stroke-width="3.5"/>' +
-        '<line x1="16" y1="88" x2="34" y2="88"' + s + ' stroke-width="3"/>' +
-        '<line x1="66" y1="88" x2="84" y2="88"' + s + ' stroke-width="3"/>' +
-        '</svg>';
-    }
-
-    // ===== CLOCK =====
-
-    function updateClock() {
-      var now = new Date();
-      document.getElementById('clock').textContent = formatTime(now);
-      document.getElementById('date').textContent  = formatDate(now);
-    }
-
-    // ===== RENDER CURRENT WEATHER =====
-
-    function renderCurrent(cur) {
-      var temp   = round1(cur.temperature_2m);
-      var feels  = round1(cur.apparent_temperature);
-      var hum    = Math.round(cur.relative_humidity_2m);
-      var wspeed = Math.round(cur.wind_speed_10m);
-      var wgust  = Math.round(cur.wind_gusts_10m);
-      var wdeg   = cur.wind_direction_10m;
-      var rain   = round1(cur.precipitation);
-      var cloud  = Math.round(cur.cloud_cover);
-      var uv     = cur.uv_index !== undefined ? round1(cur.uv_index) : '--';
-      var ghi    = cur.shortwave_radiation !== undefined ? Math.round(cur.shortwave_radiation) : '--';
-      
-      // P = P_stc * (G / G_stc) * (1 + gamma * (T_mod - T_stc))
-      // T_mod = T_amb + (25/800) * G
-      var P_STC  = 1.445; // kW
-      var G_STC  = 1000;  // W/m²
-      var T_STC  = 25;    // °C
-      var GAMMA  = -0.0029; // 1/°C
-      var power = '--';
-      if (ghi !== '--') {
-        var t_mod = temp + (25 / 800) * ghi;
-        power = round1(P_STC * (ghi / G_STC) * (1 + GAMMA * (t_mod - T_STC)));
-        if (power < 0) power = 0;
-      }
-
-      document.getElementById('currentPower').textContent     = power;
-      document.getElementById('currentPowerIcon').innerHTML   = solarPanelIcon(Math.round(100 * scaleFactor));
-      document.getElementById('currentIcon').innerHTML        = wmoIcon(cur.weather_code, Math.round(120 * scaleFactor));
-      document.getElementById('currentTemp').textContent      = temp;
-      document.getElementById('currentFeels').textContent     = 'percepiti ' + feels + '°C';
-      document.getElementById('currentCondition').textContent = wmoDesc(cur.weather_code);
-      document.getElementById('wHumidity').textContent        = hum + '%';
-      document.getElementById('wWind').textContent            = wspeed + ' km/h ' + windDir(wdeg) +
-                                                                 (wgust > wspeed ? ' (raffica ' + wgust + ')' : '');
-      document.getElementById('wRain').textContent            = rain + ' mm';
-      document.getElementById('wCloud').textContent           = cloud + '%';
-      document.getElementById('wUV').textContent              = uv !== '--' ? uv + ' (' + uvLevel(uv) + ')' : '--';
-      document.getElementById('wGHI').textContent             = (ghi !== '--') ? ghi + ' W/m²' : '--';
-    }
-
-    // ===== RENDER FORECAST =====
-
-    function renderForecast(daily) {
-      var grid = document.getElementById('forecastGrid');
-      grid.innerHTML = '';
-
-      var today = new Date();
-      var todayISO = today.getFullYear() + '-' +
-                     padStart(today.getMonth() + 1, 2, '0') + '-' +
-                     padStart(today.getDate(), 2, '0');
-
-      var dayLabels = ['OGGI', 'DOMANI', 'DOPODOMANI'];
-
-      for (var i = 0; i < Math.min(3, daily.time.length); i++) {
-        var iso   = daily.time[i];
-        var label = (i < 3) ? dayLabels[i] : dayNameFromISO(iso);
-        var code  = daily.weather_code[i];
-        var tmax  = Math.round(daily.temperature_2m_max[i]);
-        var tmin  = Math.round(daily.temperature_2m_min[i]);
-        var precip = round1(daily.precipitation_sum[i]);
-        var precProb = Math.round(daily.precipitation_probability_max[i]);
-        var uvMax = round1(daily.uv_index_max[i]);
-        var radSum = daily.shortwave_radiation_sum !== undefined
-                     ? round1(daily.shortwave_radiation_sum[i] * 0.277778) : '--';
-        var sunrise = daily.sunrise ? timeFromISO(daily.sunrise[i]) : '--';
-        var sunset  = daily.sunset  ? timeFromISO(daily.sunset[i])  : '--';
-
-        var div = document.createElement('div');
-        div.className = 'forecast-day';
-
-        var labelHtml = label.replace('\n', '<br>');
-
-        div.innerHTML =
-          '<div class="forecast-icon">' + wmoIcon(code, Math.round(74 * scaleFactor)) + '</div>' +
-          '<div class="forecast-day-name">' + labelHtml + '</div>' +
-          '<div class="forecast-condition">' + wmoDesc(code) + '</div>' +
-          '<div class="forecast-temps">' + tmin + '° / ' + tmax + '°</div>' +
-
-          '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Pioggia</div>' +
-            '<div class="forecast-detail-value">' + precip + ' mm (' + precProb + '%)</div>' +
-          '</div>' +
-
-          '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Indice UV max</div>' +
-            '<div class="forecast-detail-value">' + uvMax + (uvMax !== '--' ? ' (' + uvLevel(uvMax) + ')' : '') + '</div>' +
-          '</div>' +
-
-          '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Irraggiamento giornaliero</div>' +
-            '<div class="forecast-detail-value">' + radSum + ' kWh/m²</div>' +
-          '</div>' +
-
-          '<div class="forecast-row">' +
-            '<div class="forecast-detail-label">Alba / Tramonto</div>' +
-            '<div class="forecast-detail-value">' + sunrise + ' – ' + sunset + '</div>' +
-          '</div>';
-
-        grid.appendChild(div);
-      }
-    }
-
-    // ===== WEATHER FETCH =====
-
-    function fetchWeather() {
-      document.getElementById('statusMsg').textContent = 'Aggiornamento...';
-      document.getElementById('statusMsg').className   = '';
-
-      fetch(WEATHER_API_URL)
-        .then(function(resp) {
-          _dbgFetchStatus = 'HTTP ' + resp.status + (resp.ok ? ' OK' : ' ERRORE');
-          if (!resp.ok) {
-            throw new Error('HTTP ' + resp.status);
-          }
-          return resp.json();
-        })
-        .then(function(data) {
-          if (data.error) {
-            _dbgFetchStatus = 'API error: ' + (data.reason || 'sconosciuto');
-            throw new Error(data.reason || 'API error');
-          }
-          renderCurrent(data.current);
-          renderForecast(data.daily);
-          document.getElementById('lastUpdated').textContent = formatTime(new Date());
-          document.getElementById('statusMsg').textContent   = '';
-          updateDebug();
-        })
-        .catch(function(err) {
-          if (_dbgFetchStatus === 'non ancora eseguito' || _dbgFetchStatus.indexOf('OK') === -1) {
-            _dbgFetchStatus = 'ERRORE: ' + err.message;
-          }
-          document.getElementById('statusMsg').textContent = 'Errore dati meteo';
-          document.getElementById('statusMsg').className   = 'error-msg';
-          console.error('Weather fetch error:', err);
-          updateDebug();
-        });
-    }
-
-    // ===== INIT =====
-
-    updateClock();
-    setInterval(updateClock, 1000);
-
-    fetchWeather();
-    setInterval(fetchWeather, WEATHER_REFRESH_MS);
-
-    setInterval(function() { location.reload(); }, PAGE_RELOAD_MS);
-
-    updateDebug();
-  </script>
-
-</body>
+</div>
+<div class="section-title">PREVISIONI</div>
+<div class="forecast-wrap">
+<div class="forecast-day">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="f-day-name">OGGI</div>
+  <div class="f-cond">Coperto</div>
+  <div class="f-temps">20° / 34°</div>
+  <div class="f-row"><div class="f-label">Pioggia</div><div class="f-value">0.0 mm (10%)</div></div>
+  <div class="f-row"><div class="f-label">Indice UV max</div><div class="f-value">7.4 (Molto alto)</div></div>
+  <div class="f-row"><div class="f-label">Irraggiamento</div><div class="f-value">7.6 kWh/m²</div></div>
+  <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:48 – 21:04</div></div>
+</div>
+<div class="forecast-day">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><circle cx="35" cy="32" r="13" fill="none" stroke="#000" stroke-width="4"/><line x1="35" y1="11" x2="35" y2="16" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="35" y1="48" x2="35" y2="53" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="32" x2="19" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="51" y1="32" x2="56" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="18" x2="25" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="18" x2="45" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="46" x2="25" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="46" x2="45" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M22,78 Q10,78 10,65 Q10,53 22,51 Q23,37 38,37 Q49,37 54,46 Q64,42 72,50 Q85,50 85,64 Q85,78 70,78Z" fill="white" stroke="#000" stroke-width="4" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="f-day-name">DOMANI</div>
+  <div class="f-cond">Parzialmente nuvoloso</div>
+  <div class="f-temps">22° / 33°</div>
+  <div class="f-row"><div class="f-label">Pioggia</div><div class="f-value">0.0 mm (18%)</div></div>
+  <div class="f-row"><div class="f-label">Indice UV max</div><div class="f-value">7.4 (Molto alto)</div></div>
+  <div class="f-row"><div class="f-label">Irraggiamento</div><div class="f-value">7.3 kWh/m²</div></div>
+  <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:48 – 21:05</div></div>
+</div>
+<div class="forecast-day">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><path d="M14,55 Q2,55 2,42 Q2,30 14,28 Q15,14 30,14 Q41,14 47,23 Q57,19 65,27 Q78,27 78,41 Q78,55 63,55Z" fill="none" stroke="#000" stroke-width="4.5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="60" x2="13" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="60" x2="27" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="48" y1="60" x2="41" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="62" y1="60" x2="55" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="76" y1="60" x2="69" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="f-day-name">DOPODOMANI</div>
+  <div class="f-cond">Rovescio leggero</div>
+  <div class="f-temps">22° / 28°</div>
+  <div class="f-row"><div class="f-label">Pioggia</div><div class="f-value">2.0 mm (53%)</div></div>
+  <div class="f-row"><div class="f-label">Indice UV max</div><div class="f-value">7.3 (Molto alto)</div></div>
+  <div class="f-row"><div class="f-label">Irraggiamento</div><div class="f-value">6.3 kWh/m²</div></div>
+  <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:47 – 21:06</div></div>
+</div>
+</div>
+  <div class="footer">Aggiornato: Mer 27 Mag 2026 18:00 — prossimo: 19:00</div>
+<script>
+  var _IT_DAYS   = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
+  var _IT_MONTHS = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+  function _pad(n) { return n < 10 ? "0" + String(n) : String(n); }
+  function _updateClock() {
+    var now = new Date();
+    var ed = document.getElementById("clock-date");
+    var et = document.getElementById("clock-time");
+    if (ed) ed.innerHTML = _IT_DAYS[now.getDay()] + " " + _pad(now.getDate()) + " " + _IT_MONTHS[now.getMonth()] + " " + now.getFullYear();
+    if (et) et.innerHTML = _pad(now.getHours()) + ":" + _pad(now.getMinutes());
+  }
+  _updateClock();
+  setInterval(_updateClock, 60000);
+</script></body>
 </html>
