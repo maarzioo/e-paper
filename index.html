@@ -3,70 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="refresh" content="3600">
-  <meta name="viewport" content="width=2560, height=1440">
+  <meta id="metaViewport" name="viewport" content="width=2560, height=1440">
   <title>Meteo — Officine Edison Torino</title>
   <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  background: #fff; color: #000;
-  font-family: Arial, Helvetica, sans-serif;
-  width: 2560px; overflow: hidden;
-}
-.header {
-  padding: 24px 48px 16px; text-align: center;
-  border-bottom: 3px solid #000;
-}
-.location { font-size: 56px; font-weight: bold; letter-spacing: 2px; }
-.header-sub { font-size: 40px; margin-top: 8px; }
+body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+.header { text-align: center; border-bottom: 3px solid #000; }
+.location { font-weight: bold; letter-spacing: 2px; }
 .clock { font-weight: bold; }
-.datestamp { color: #444; margin-right: 24px; }
-.section-title {
-  font-size: 38px; font-weight: bold; font-style: italic;
-  border-top: 4px solid #000; border-bottom: 2px solid #000;
-  padding: 10px 48px; text-align: center;
-}
-.solar-section { text-align: center; padding: 18px 48px; }
-.solar-label { font-size: 30px; font-weight: bold; color: #444; margin-bottom: 10px; }
-.solar-power { font-size: 80px; font-weight: bold; line-height: 1; }
-.solar-unit  { font-size: 44px; font-weight: bold; }
-.col-left  { padding: 16px 32px; vertical-align: top; }
-.col-center { text-align: center; padding: 16px 0; vertical-align: top;
-  border-left: 2px solid #ccc; border-right: 2px solid #ccc; }
-.col-right { padding: 16px 32px; vertical-align: top; }
-.item { padding: 10px 0; }
-.label { font-size: 28px; color: #444; font-weight: bold; margin-bottom: 4px; }
-.value { font-size: 40px; font-weight: bold; }
-.temp-big  { font-size: 96px; font-weight: bold; line-height: 1; }
-.temp-unit { font-size: 52px; font-weight: bold; }
-.feels    { font-size: 30px; color: #444; margin-top: 6px; }
-.cond-desc { font-size: 36px; font-weight: bold; margin-top: 8px; }
-.forecast-day { padding: 12px 24px; vertical-align: top; }
-.f-day-name { font-size: 42px; font-weight: bold; text-transform: uppercase; }
-.f-cond     { font-size: 26px; margin-top: 4px; line-height: 1.3; }
-.f-temps    { font-size: 50px; font-weight: bold; margin-top: 8px; }
-.f-row      { margin-top: 6px; }
-.f-label    { font-size: 24px; color: #444; }
-.f-value    { font-size: 30px; font-weight: bold; }
-.footer {
-  font-size: 24px; color: #444;
-  padding: 8px 48px; border-top: 2px solid #000; text-align: center;
-}
+.datestamp { color: #444; }
+.section-title { font-weight: bold; font-style: italic; border-top: 4px solid #000; border-bottom: 2px solid #000; text-align: center; }
+.solar-section { text-align: center; }
+.solar-label { font-weight: bold; color: #444; }
+.solar-power { font-weight: bold; line-height: 1; }
+.solar-unit  { font-weight: bold; }
+.icon-solar svg  { display: inline-block; vertical-align: middle; }
+.icon-current svg { display: block; margin: 0 auto; }
+.icon-forecast svg { display: block; }
+.col-left  { vertical-align: top; }
+.col-center { text-align: center; vertical-align: top; border-left: 2px solid #ccc; border-right: 2px solid #ccc; }
+.col-right { vertical-align: top; }
+.label { color: #444; font-weight: bold; }
+.value { font-weight: bold; }
+.temp-big  { font-weight: bold; line-height: 1; }
+.temp-unit { font-weight: bold; }
+.feels    { color: #444; }
+.cond-desc { font-weight: bold; }
+.forecast-day { vertical-align: top; }
+.f-day-name { font-weight: bold; text-transform: uppercase; }
+.f-temps    { font-weight: bold; }
+.f-value    { font-weight: bold; }
+.f-label    { color: #444; }
+.footer { color: #444; border-top: 2px solid #000; text-align: center; }
 .conditions-wrap { display: table; width: 100%; border-collapse: collapse; }
 .col { display: table-cell; width: 33.33%; }
 .forecast-wrap { display: table; width: 100%; border-collapse: collapse; }
 .forecast-day { display: table-cell; width: 33.33%; border-right: 2px solid #ccc; }
 .forecast-day:last-child { border-right: none; }
   </style>
+<script>
+  function _qp(name) {
+    var m = RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  var BASE_W = 2560;
+  var BASE_H = 1440;
+  var screenW = parseInt(_qp("w"), 10) || BASE_W;
+  var screenH = parseInt(_qp("h"), 10) || BASE_H;
+  var scaleFactor = Math.min(screenW / BASE_W, screenH / BASE_H);
+  function px(b) { return Math.round(b * scaleFactor) + "px"; }
+
+  var mv = document.getElementById("metaViewport");
+  if (mv) mv.setAttribute("content", "width=" + screenW + ", height=" + screenH);
+
+  var _css = [
+    "body { width:" + screenW + "px; height:" + screenH + "px; }",
+    ".header { padding:" + px(24) + " " + px(48) + " " + px(16) + "; }",
+    ".location { font-size:" + px(56) + "; }",
+    ".header-sub { font-size:" + px(40) + "; margin-top:" + px(8) + "; }",
+    ".datestamp { margin-right:" + px(24) + "; }",
+    ".section-title { font-size:" + px(38) + "; padding:" + px(10) + " " + px(48) + "; }",
+    ".solar-section { padding:" + px(18) + " " + px(48) + "; }",
+    ".solar-label { font-size:" + px(30) + "; margin-bottom:" + px(10) + "; }",
+    ".solar-power { font-size:" + px(80) + "; }",
+    ".solar-unit  { font-size:" + px(44) + "; }",
+    ".icon-solar svg  { width:" + px(90)  + "; height:" + px(90)  + "; }",
+    ".icon-current svg { width:" + px(130) + "; height:" + px(130) + "; }",
+    ".icon-forecast svg { width:" + px(80)  + "; height:" + px(80)  + "; }",
+    ".col-left  { padding:" + px(16) + " " + px(32) + "; }",
+    ".col-center { padding:" + px(16) + " 0; }",
+    ".col-right { padding:" + px(16) + " " + px(32) + "; }",
+    ".item { padding:" + px(10) + " 0; }",
+    ".label { font-size:" + px(28) + "; margin-bottom:" + px(4) + "; }",
+    ".value { font-size:" + px(40) + "; }",
+    ".temp-big  { font-size:" + px(96) + "; }",
+    ".temp-unit { font-size:" + px(52) + "; }",
+    ".feels    { font-size:" + px(30) + "; margin-top:" + px(6) + "; }",
+    ".cond-desc { font-size:" + px(36) + "; margin-top:" + px(8) + "; }",
+    ".forecast-day { padding:" + px(12) + " " + px(24) + "; }",
+    ".f-day-name { font-size:" + px(42) + "; }",
+    ".f-cond     { font-size:" + px(26) + "; margin-top:" + px(4) + "; }",
+    ".f-temps    { font-size:" + px(50) + "; margin-top:" + px(8) + "; }",
+    ".f-row      { margin-top:" + px(6) + "; }",
+    ".f-label    { font-size:" + px(24) + "; }",
+    ".f-value    { font-size:" + px(30) + "; }",
+    ".footer { font-size:" + px(24) + "; padding:" + px(8) + " " + px(48) + "; }"
+  ].join("");
+
+  var _s = document.createElement("style");
+  _s.appendChild(document.createTextNode(_css));
+  document.head.appendChild(_s);
+</script>
 </head>
 <body>
   <div class="header">
     <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
-    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 27 Mag 2026</span><span class="clock" id="clock-time">18:00</span></div>
+    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 27 Mag 2026</span><span class="clock" id="clock-time">18:07</span></div>
   </div>
   <div class="section-title">CONDIZIONI ATTUALI</div>
 <div class="solar-section">
   <div class="solar-label">PRODUZIONE STIMATA</div>
-  <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="90" height="90"><rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/><line x1="29" y1="16" x2="29" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="50" y1="16" x2="50" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="71" y1="16" x2="71" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="35" x2="92" y2="35" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="55" x2="92" y2="55" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="28" y1="74" x2="22" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="72" y1="74" x2="78" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="16" y1="88" x2="34" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/><line x1="66" y1="88" x2="84" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/></svg>  <span class="solar-power">0.6</span>  <span class="solar-unit"> kW</span></div>
+  <div><div class="icon-solar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/><line x1="29" y1="16" x2="29" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="50" y1="16" x2="50" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="71" y1="16" x2="71" y2="74" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="35" x2="92" y2="35" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="8"  y1="55" x2="92" y2="55" stroke="#000" stroke-linecap="round" stroke-width="2"/><line x1="28" y1="74" x2="22" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="72" y1="74" x2="78" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3.5"/><line x1="16" y1="88" x2="34" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/><line x1="66" y1="88" x2="84" y2="88" stroke="#000" stroke-linecap="round" stroke-width="3"/></svg></div>  <span class="solar-power">0.6</span>  <span class="solar-unit"> kW</span></div>
 </div>
 <div class="conditions-wrap">
   <div class="col col-left">
@@ -75,7 +112,7 @@ body {
     <div class="item"><div class="label">Indice UV</div><div class="value">3.6 (Moderato)</div></div>
   </div>
   <div class="col col-center">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="130" height="130"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="icon-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="cond-desc">Coperto</div>
     <div><span class="temp-big">34.4</span><span class="temp-unit">°C</span></div>
     <div class="feels">percepiti 33.1°C</div>
@@ -89,7 +126,7 @@ body {
 <div class="section-title">PREVISIONI</div>
 <div class="forecast-wrap">
 <div class="forecast-day">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="icon-forecast"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35 Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z" fill="none" stroke="#000" stroke-width="5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="f-day-name">OGGI</div>
   <div class="f-cond">Coperto</div>
   <div class="f-temps">20° / 34°</div>
@@ -99,7 +136,7 @@ body {
   <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:48 – 21:04</div></div>
 </div>
 <div class="forecast-day">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><circle cx="35" cy="32" r="13" fill="none" stroke="#000" stroke-width="4"/><line x1="35" y1="11" x2="35" y2="16" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="35" y1="48" x2="35" y2="53" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="32" x2="19" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="51" y1="32" x2="56" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="18" x2="25" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="18" x2="45" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="46" x2="25" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="46" x2="45" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M22,78 Q10,78 10,65 Q10,53 22,51 Q23,37 38,37 Q49,37 54,46 Q64,42 72,50 Q85,50 85,64 Q85,78 70,78Z" fill="white" stroke="#000" stroke-width="4" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="icon-forecast"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="35" cy="32" r="13" fill="none" stroke="#000" stroke-width="4"/><line x1="35" y1="11" x2="35" y2="16" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="35" y1="48" x2="35" y2="53" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="32" x2="19" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="51" y1="32" x2="56" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="18" x2="25" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="18" x2="45" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="46" x2="25" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="46" x2="45" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M22,78 Q10,78 10,65 Q10,53 22,51 Q23,37 38,37 Q49,37 54,46 Q64,42 72,50 Q85,50 85,64 Q85,78 70,78Z" fill="white" stroke="#000" stroke-width="4" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <div class="f-day-name">DOMANI</div>
   <div class="f-cond">Parzialmente nuvoloso</div>
   <div class="f-temps">22° / 33°</div>
@@ -109,7 +146,7 @@ body {
   <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:48 – 21:05</div></div>
 </div>
 <div class="forecast-day">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80"><path d="M14,55 Q2,55 2,42 Q2,30 14,28 Q15,14 30,14 Q41,14 47,23 Q57,19 65,27 Q78,27 78,41 Q78,55 63,55Z" fill="none" stroke="#000" stroke-width="4.5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="60" x2="13" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="60" x2="27" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="48" y1="60" x2="41" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="62" y1="60" x2="55" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="76" y1="60" x2="69" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg>
+  <div class="icon-forecast"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M14,55 Q2,55 2,42 Q2,30 14,28 Q15,14 30,14 Q41,14 47,23 Q57,19 65,27 Q78,27 78,41 Q78,55 63,55Z" fill="none" stroke="#000" stroke-width="4.5" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/><line x1="20" y1="60" x2="13" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="60" x2="27" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="48" y1="60" x2="41" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="62" y1="60" x2="55" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="76" y1="60" x2="69" y2="82" stroke="#000" stroke-width="4" stroke-linecap="round"/></svg></div>
   <div class="f-day-name">DOPODOMANI</div>
   <div class="f-cond">Rovescio leggero</div>
   <div class="f-temps">22° / 28°</div>
@@ -119,7 +156,7 @@ body {
   <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:47 – 21:06</div></div>
 </div>
 </div>
-  <div class="footer">Aggiornato: Mer 27 Mag 2026 18:00 — prossimo: 19:00</div>
+  <div class="footer">Aggiornato: Mer 27 Mag 2026 18:07 — prossimo: 19:07</div>
 <script>
   var _IT_DAYS   = ["Dom","Lun","Mar","Mer","Gio","Ven","Sab"];
   var _IT_MONTHS = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];

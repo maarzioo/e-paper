@@ -210,14 +210,16 @@ def _wmo_inner(code):
     return cloud_big
 
 
-def wmo_icon(code, size=120):
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="{0}" height="{0}">{1}</svg>'.format(size, _wmo_inner(code))
+def wmo_icon(code):
+    """SVG senza width/height espliciti: dimensionato via CSS dinamico (scaleFactor)."""
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{}</svg>'.format(_wmo_inner(code))
 
 
-def solar_icon(size=90):
+def solar_icon():
+    """SVG senza width/height espliciti: dimensionato via CSS dinamico (scaleFactor)."""
     s = ' stroke="#000" stroke-linecap="round"'
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="{0}" height="{0}">'.format(size) +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
         '<rect x="8" y="16" width="84" height="58" fill="none" stroke="#000" stroke-width="4" rx="2"/>' +
         '<line x1="29" y1="16" x2="29" y2="74"' + s + ' stroke-width="2"/>' +
         '<line x1="50" y1="16" x2="50" y2="74"' + s + ' stroke-width="2"/>' +
@@ -232,58 +234,40 @@ def solar_icon(size=90):
     )
 
 # ------------------------------------------------------------------ #
-# CSS
+# CSS  (solo struttura — niente dimensioni, gestite da build_scaling_js)
 # ------------------------------------------------------------------ #
 
 def build_css():
-    W = config.DISPLAY_W
-
-    shared = (
+    structural = (
         '* { margin: 0; padding: 0; box-sizing: border-box; }\n'
-        'body {\n'
-        '  background: #fff; color: #000;\n'
-        '  font-family: Arial, Helvetica, sans-serif;\n'
-        '  width: ' + str(W) + 'px; overflow: hidden;\n'
-        '}\n'
-        '.header {\n'
-        '  padding: 24px 48px 16px; text-align: center;\n'
-        '  border-bottom: 3px solid #000;\n'
-        '}\n'
-        '.location { font-size: 56px; font-weight: bold; letter-spacing: 2px; }\n'
-        '.header-sub { font-size: 40px; margin-top: 8px; }\n'
+        'body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }\n'
+        '.header { text-align: center; border-bottom: 3px solid #000; }\n'
+        '.location { font-weight: bold; letter-spacing: 2px; }\n'
         '.clock { font-weight: bold; }\n'
-        '.datestamp { color: #444; margin-right: 24px; }\n'
-        '.section-title {\n'
-        '  font-size: 38px; font-weight: bold; font-style: italic;\n'
-        '  border-top: 4px solid #000; border-bottom: 2px solid #000;\n'
-        '  padding: 10px 48px; text-align: center;\n'
-        '}\n'
-        '.solar-section { text-align: center; padding: 18px 48px; }\n'
-        '.solar-label { font-size: 30px; font-weight: bold; color: #444; margin-bottom: 10px; }\n'
-        '.solar-power { font-size: 80px; font-weight: bold; line-height: 1; }\n'
-        '.solar-unit  { font-size: 44px; font-weight: bold; }\n'
-        '.col-left  { padding: 16px 32px; vertical-align: top; }\n'
-        '.col-center { text-align: center; padding: 16px 0; vertical-align: top;\n'
-        '  border-left: 2px solid #ccc; border-right: 2px solid #ccc; }\n'
-        '.col-right { padding: 16px 32px; vertical-align: top; }\n'
-        '.item { padding: 10px 0; }\n'
-        '.label { font-size: 28px; color: #444; font-weight: bold; margin-bottom: 4px; }\n'
-        '.value { font-size: 40px; font-weight: bold; }\n'
-        '.temp-big  { font-size: 96px; font-weight: bold; line-height: 1; }\n'
-        '.temp-unit { font-size: 52px; font-weight: bold; }\n'
-        '.feels    { font-size: 30px; color: #444; margin-top: 6px; }\n'
-        '.cond-desc { font-size: 36px; font-weight: bold; margin-top: 8px; }\n'
-        '.forecast-day { padding: 12px 24px; vertical-align: top; }\n'
-        '.f-day-name { font-size: 42px; font-weight: bold; text-transform: uppercase; }\n'
-        '.f-cond     { font-size: 26px; margin-top: 4px; line-height: 1.3; }\n'
-        '.f-temps    { font-size: 50px; font-weight: bold; margin-top: 8px; }\n'
-        '.f-row      { margin-top: 6px; }\n'
-        '.f-label    { font-size: 24px; color: #444; }\n'
-        '.f-value    { font-size: 30px; font-weight: bold; }\n'
-        '.footer {\n'
-        '  font-size: 24px; color: #444;\n'
-        '  padding: 8px 48px; border-top: 2px solid #000; text-align: center;\n'
-        '}\n'
+        '.datestamp { color: #444; }\n'
+        '.section-title { font-weight: bold; font-style: italic; border-top: 4px solid #000; border-bottom: 2px solid #000; text-align: center; }\n'
+        '.solar-section { text-align: center; }\n'
+        '.solar-label { font-weight: bold; color: #444; }\n'
+        '.solar-power { font-weight: bold; line-height: 1; }\n'
+        '.solar-unit  { font-weight: bold; }\n'
+        '.icon-solar svg  { display: inline-block; vertical-align: middle; }\n'
+        '.icon-current svg { display: block; margin: 0 auto; }\n'
+        '.icon-forecast svg { display: block; }\n'
+        '.col-left  { vertical-align: top; }\n'
+        '.col-center { text-align: center; vertical-align: top; border-left: 2px solid #ccc; border-right: 2px solid #ccc; }\n'
+        '.col-right { vertical-align: top; }\n'
+        '.label { color: #444; font-weight: bold; }\n'
+        '.value { font-weight: bold; }\n'
+        '.temp-big  { font-weight: bold; line-height: 1; }\n'
+        '.temp-unit { font-weight: bold; }\n'
+        '.feels    { color: #444; }\n'
+        '.cond-desc { font-weight: bold; }\n'
+        '.forecast-day { vertical-align: top; }\n'
+        '.f-day-name { font-weight: bold; text-transform: uppercase; }\n'
+        '.f-temps    { font-weight: bold; }\n'
+        '.f-value    { font-weight: bold; }\n'
+        '.f-label    { color: #444; }\n'
+        '.footer { color: #444; border-top: 2px solid #000; text-align: center; }\n'
     )
 
     if config.CSS_LEVEL == 'basic':
@@ -303,7 +287,76 @@ def build_css():
             '.forecast-day:last-child { border-right: none; }\n'
         )
 
-    return shared + layout
+    return structural + layout
+
+
+# ------------------------------------------------------------------ #
+# SCALING JS  (va nel <head>, ES5 puro — legge ?w=&h= e scala tutto)
+# ------------------------------------------------------------------ #
+
+def build_scaling_js():
+    """
+    Replica il meccanismo dell'originale index.html:
+    BASE_W/BASE_H vengono da config, ?w=&h= li sovrascrivono,
+    scaleFactor adatta tutte le dimensioni proporzionalmente.
+    """
+    BW = config.DISPLAY_W
+    BH = config.DISPLAY_H
+    return (
+        '<script>\n'
+        '  function _qp(name) {\n'
+        '    var m = RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);\n'
+        '    return m ? decodeURIComponent(m[1]) : null;\n'
+        '  }\n'
+        '  var BASE_W = ' + str(BW) + ';\n'
+        '  var BASE_H = ' + str(BH) + ';\n'
+        '  var screenW = parseInt(_qp("w"), 10) || BASE_W;\n'
+        '  var screenH = parseInt(_qp("h"), 10) || BASE_H;\n'
+        '  var scaleFactor = Math.min(screenW / BASE_W, screenH / BASE_H);\n'
+        '  function px(b) { return Math.round(b * scaleFactor) + "px"; }\n'
+        '\n'
+        '  var mv = document.getElementById("metaViewport");\n'
+        '  if (mv) mv.setAttribute("content", "width=" + screenW + ", height=" + screenH);\n'
+        '\n'
+        '  var _css = [\n'
+        '    "body { width:" + screenW + "px; height:" + screenH + "px; }",\n'
+        '    ".header { padding:" + px(24) + " " + px(48) + " " + px(16) + "; }",\n'
+        '    ".location { font-size:" + px(56) + "; }",\n'
+        '    ".header-sub { font-size:" + px(40) + "; margin-top:" + px(8) + "; }",\n'
+        '    ".datestamp { margin-right:" + px(24) + "; }",\n'
+        '    ".section-title { font-size:" + px(38) + "; padding:" + px(10) + " " + px(48) + "; }",\n'
+        '    ".solar-section { padding:" + px(18) + " " + px(48) + "; }",\n'
+        '    ".solar-label { font-size:" + px(30) + "; margin-bottom:" + px(10) + "; }",\n'
+        '    ".solar-power { font-size:" + px(80) + "; }",\n'
+        '    ".solar-unit  { font-size:" + px(44) + "; }",\n'
+        '    ".icon-solar svg  { width:" + px(90)  + "; height:" + px(90)  + "; }",\n'
+        '    ".icon-current svg { width:" + px(130) + "; height:" + px(130) + "; }",\n'
+        '    ".icon-forecast svg { width:" + px(80)  + "; height:" + px(80)  + "; }",\n'
+        '    ".col-left  { padding:" + px(16) + " " + px(32) + "; }",\n'
+        '    ".col-center { padding:" + px(16) + " 0; }",\n'
+        '    ".col-right { padding:" + px(16) + " " + px(32) + "; }",\n'
+        '    ".item { padding:" + px(10) + " 0; }",\n'
+        '    ".label { font-size:" + px(28) + "; margin-bottom:" + px(4) + "; }",\n'
+        '    ".value { font-size:" + px(40) + "; }",\n'
+        '    ".temp-big  { font-size:" + px(96) + "; }",\n'
+        '    ".temp-unit { font-size:" + px(52) + "; }",\n'
+        '    ".feels    { font-size:" + px(30) + "; margin-top:" + px(6) + "; }",\n'
+        '    ".cond-desc { font-size:" + px(36) + "; margin-top:" + px(8) + "; }",\n'
+        '    ".forecast-day { padding:" + px(12) + " " + px(24) + "; }",\n'
+        '    ".f-day-name { font-size:" + px(42) + "; }",\n'
+        '    ".f-cond     { font-size:" + px(26) + "; margin-top:" + px(4) + "; }",\n'
+        '    ".f-temps    { font-size:" + px(50) + "; margin-top:" + px(8) + "; }",\n'
+        '    ".f-row      { margin-top:" + px(6) + "; }",\n'
+        '    ".f-label    { font-size:" + px(24) + "; }",\n'
+        '    ".f-value    { font-size:" + px(30) + "; }",\n'
+        '    ".footer { font-size:" + px(24) + "; padding:" + px(8) + " " + px(48) + "; }"\n'
+        '  ].join("");\n'
+        '\n'
+        '  var _s = document.createElement("style");\n'
+        '  _s.appendChild(document.createTextNode(_css));\n'
+        '  document.head.appendChild(_s);\n'
+        '</script>\n'
+    )
 
 # ------------------------------------------------------------------ #
 # CLOCK JS  (ES5 puro — gira su WebKit 538)
@@ -365,7 +418,7 @@ def build_html(data, generated_at):
     # ---- sezione solare ----
     solar_html = ''
     if config.ENABLE_SOLAR:
-        icon_html  = solar_icon(90) if config.SHOW_ICONS else ''
+        icon_html  = '<div class="icon-solar">' + solar_icon() + '</div>' if config.SHOW_ICONS else ''
         power_str  = str(r1(power)) if power is not None else '—'
         solar_html = (
             '<div class="solar-section">\n'
@@ -377,7 +430,7 @@ def build_html(data, generated_at):
         )
 
     # ---- icona condizioni ----
-    icon_cur = wmo_icon(code, 130) if config.SHOW_ICONS else ''
+    icon_cur = '<div class="icon-current">' + wmo_icon(code) + '</div>' if config.SHOW_ICONS else ''
 
     # ---- griglia condizioni ----
     conditions_html = (
@@ -425,7 +478,7 @@ def build_html(data, generated_at):
             rad_str = (str(r1(rad[i] * 0.277778)) + ' kWh/m²') if rad else '—'
             sunrise = time_from_iso(daily['sunrise'][i]) if daily.get('sunrise') else '—'
             sunset  = time_from_iso(daily['sunset'][i])  if daily.get('sunset')  else '—'
-            f_icon  = wmo_icon(fcode, 80) if config.SHOW_ICONS else ''
+            f_icon = '<div class="icon-forecast">' + wmo_icon(fcode) + '</div>' if config.SHOW_ICONS else ''
 
             days_html += (
                 '<div class="forecast-day">\n'
@@ -474,9 +527,10 @@ def build_html(data, generated_at):
         '<head>\n'
         '  <meta charset="UTF-8">\n'
         '  <meta http-equiv="refresh" content="' + str(config.PAGE_REFRESH_S) + '">\n'
-        '  <meta name="viewport" content="width=' + str(config.DISPLAY_W) + ', height=' + str(config.DISPLAY_H) + '">\n'
+        '  <meta id="metaViewport" name="viewport" content="width=' + str(config.DISPLAY_W) + ', height=' + str(config.DISPLAY_H) + '">\n'
         '  <title>Meteo — Officine Edison Torino</title>\n'
         '  <style>\n' + build_css() + '  </style>\n'
+        + build_scaling_js() +
         '</head>\n'
         '<body>\n'
         '  <div class="header">\n'
