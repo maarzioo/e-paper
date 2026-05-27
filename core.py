@@ -138,6 +138,18 @@ def calc_solar(temp, ghi):
 
 _S = ' stroke="#000" stroke-linecap="round" stroke-linejoin="round"'
 
+# Falce di luna: arco esterno grande + arco interno più stretto che crea il taglio
+_MOON = (
+    '<path d="M50,15 A35,35 0 1 0 50,85 A25,30 0 1 1 50,15Z"'
+    ' fill="none" stroke="#000" stroke-width="4.5"' + _S + '/>'
+)
+
+# Falce piccola per "notte parzialmente nuvoloso" (sostituisce il sole piccolo)
+_MOON_SMALL = (
+    '<path d="M30,9 A16,16 0 1 0 30,41 A11,14 0 1 1 30,9Z"'
+    ' fill="none" stroke="#000" stroke-width="3.5"' + _S + '/>'
+)
+
 
 def _rl(x1, y1, x2, y2):
     return '<line x1="{}" y1="{}" x2="{}" y2="{}" stroke="#000" stroke-width="4" stroke-linecap="round"/>'.format(x1, y1, x2, y2)
@@ -151,8 +163,18 @@ def _sf(cx, cy):
     )
 
 
-def _wmo_inner(code):
+def _wmo_inner(code, night=False):
     code = int(code)
+
+    if night and code <= 1:
+        return _MOON
+    if night and code == 2:
+        cloud_big_night = (
+            '<path d="M18,72 Q5,72 5,57 Q5,43 18,41 Q19,25 36,25 Q48,25 53,35'
+            ' Q64,30 72,39 Q87,39 87,55 Q87,72 72,72Z"'
+            ' fill="none" stroke="#000" stroke-width="5"' + _S + '/>'
+        )
+        return _MOON_SMALL + cloud_big_night
 
     sun = (
         '<circle cx="50" cy="50" r="20" fill="none" stroke="#000" stroke-width="5"/>' +
@@ -210,9 +232,21 @@ def _wmo_inner(code):
     return cloud_big
 
 
-def wmo_icon(code):
+def is_night(daily, generated_at):
+    """True se l'orario di generazione è tra tramonto e alba (ora locale)."""
+    if not daily.get('sunrise') or not daily.get('sunset'):
+        return False
+    sunrise_str = time_from_iso(daily['sunrise'][0])
+    sunset_str  = time_from_iso(daily['sunset'][0])
+    cur = generated_at.hour * 60 + generated_at.minute
+    sr  = int(sunrise_str[:2]) * 60 + int(sunrise_str[3:])
+    ss  = int(sunset_str[:2])  * 60 + int(sunset_str[3:])
+    return cur < sr or cur >= ss
+
+
+def wmo_icon(code, night=False):
     """SVG senza width/height espliciti: dimensionato via CSS dinamico (scaleFactor)."""
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{}</svg>'.format(_wmo_inner(code))
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{}</svg>'.format(_wmo_inner(code, night))
 
 
 def solar_icon():
@@ -379,7 +413,9 @@ def build_clock_js():
         '    if (et) et.innerHTML = _pad(now.getHours()) + ":" + _pad(now.getMinutes());\n'
         '  }\n'
         '  _updateClock();\n'
-        '  setInterval(_updateClock, ' + str(interval_ms) + ');\n'
+        '  var _n = new Date();\n'
+        '  var _msToMin = (60 - _n.getSeconds()) * 1000 - _n.getMilliseconds() + 50;\n'
+        '  setTimeout(function() { _updateClock(); setInterval(_updateClock, ' + str(interval_ms) + '); }, _msToMin);\n'
         '</script>'
     )
 
@@ -429,8 +465,9 @@ def build_html(data, generated_at):
             '</div>\n'
         )
 
-    # ---- icona condizioni ----
-    icon_cur = '<div class="icon-current">' + wmo_icon(code) + '</div>' if config.SHOW_ICONS else ''
+    # ---- icona condizioni (luna di notte, sole di giorno) ----
+    night    = is_night(daily, generated_at)
+    icon_cur = '<div class="icon-current">' + wmo_icon(code, night) + '</div>' if config.SHOW_ICONS else ''
 
     # ---- griglia condizioni ----
     conditions_html = (
