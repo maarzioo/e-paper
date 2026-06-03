@@ -1,227 +1,191 @@
-# Brief per Claude Code — Test di compatibilità progressiva su display e-ink GDS ETL32002
+# Brief — Test di compatibilità su display e-ink GDS ETL32002
 
-## Contesto del problema
+## Stato attuale (aggiornato 2026-06-03)
 
-Sto sviluppando una dashboard meteo/fotovoltaica (`index.html`) destinata a un display e-ink industriale **GDS ETL32002** installato sul tetto di un edificio a Torino. Il dispositivo monta **Linux + Qt WebKit 538.1** (vendor di rendering: `einkapp-qt`, basato su QtWebKit, documentazione su https://www.qtweb.net/).
+**L'architettura è stata completamente riscritta.** Il problema originale (`fetch not found`) è risolto spostando tutta la logica lato Python. Il browser del device non fa più chiamate di rete.
 
-L'attuale `index.html` produce questo errore nei log diagnostici del device:
+La sequenza di test descritta sotto è quella da eseguire **in presenza sul device** per verificare cosa funziona e cosa no su WebKit 538.1.
 
-```
-JS ERR: ReferenceError: Can't find variable: fetch
-```
+---
 
-Quindi la `fetch()` API **non è disponibile** in questo motore di rendering. Probabilmente mancano anche altre API moderne (async/await runtime, AbortController, possibilmente alcune Array/Object methods). Lo User-Agent osservato è:
+## Contesto del problema originale
+
+Il display monta **Linux + Qt WebKit 538.1** (`einkapp-qt`). User-Agent:
 
 ```
 Mozilla/5.0 (Unknown; Linux) AppleWebKit/538.1 (KHTML, like Gecko) einkapp-qt Safari/538.1
 ```
 
-Per riferimento: WebKit 538 corrisponde a Safari ~7 / fine 2013, **pre-fetch API, pre-ES2015 nativo completo**.
+WebKit 538 corrisponde a Safari ~7 / fine 2013. Limitazioni note:
+- `fetch()` non disponibile → era la causa dell'errore originale
+- No Promise nativo, no async/await, no arrow functions, no const/let, no template literals
+- Solo ES5: `var`, `function`, `for`, `document.getElementById`, `XMLHttpRequest`
 
-### Vincoli del dispositivo (da datasheet)
+**Soluzione adottata**: Python genera HTML statico ogni ora via GitHub Actions. Il browser carica una pagina con dati già incorporati, zero chiamate di rete lato client.
 
-- **Pannello**: 2560×1440 px, 92 ppi, 16 livelli di grigio (4-bit a 0-50°C; 1-bit a -20-0°C)
+---
+
+## Vincoli del dispositivo
+
+- **Pannello**: 2560×1440 px, 92 ppi, 16 livelli di grigio (4-bit a 0-50°C; 1-bit sotto 0°C)
 - **Rapporto contrasto**: minimo 10:1
-- **Refresh**: < 2 secondi per aggiornamento pannello; consigliati max 1-2 refresh/min; mai più di 1 ogni 30s
-- **Connettività**: 4G LTE — banda limitata, latenza variabile, costi per MB
-- **Rendering engine**: Qt WebKit (NON Chromium, NON WebKit moderno)
-- **Vendor note ufficiale**: "Qualora il rendering della pagina web non rispecchiasse fedelmente il layout previsto, è necessario includere il Babel Polyfill nell'header della pagina."
+- **Refresh e-ink**: max 1-2/min; mai più di 1 ogni 30s → clock JS aggiorna ogni 60s
+- **Connettività**: 4G LTE — banda limitata, costi per MB → una sola pagina statica
+- **Nessuna tastiera**: URL configurato nel DMS, non modificabile sul posto senza accesso admin
+- **Temperatura esterna**: 35°C+ → sopra 50°C il display cade a 1-bit (solo B/N)
+- **Vendor note**: "Qualora il rendering non rispecchiasse il layout previsto, includere Babel Polyfill nell'header" — non necessario con l'architettura statica attuale
 
-### Obiettivo
+---
 
-Determinare empiricamente **quanto in alto posso spingermi sulla scala di complessità** prima che il device smetta di rendere correttamente. Voglio una serie di **file HTML standalone numerati progressivamente**, ognuno aggiunge una sola classe di feature rispetto al precedente. Ogni file va caricato sul device e si verifica visivamente cosa funziona.
+## Cambiamenti architetturali rispetto alla versione originale
 
-## Specifiche generali per TUTTI i livelli
+| Aspetto | Prima (problematica) | Dopo (attuale) |
+|---|---|---|
+| Fetch dati meteo | JS lato browser → `fetch()` → errore WebKit 538 | Python → `urllib` → HTML statico |
+| Compatibilità JS | ES6+ non supportato → crash | ES5 puro, zero chiamate di rete |
+| Aggiornamento dati | Ogni caricamento pagina (falliva) | Ogni ora via GitHub Actions |
+| Clock | `setInterval` dal load (ritardo fino a 59s) | `setTimeout` sincronizzato al minuto → ritardo < 1s |
+| Icone | N/A | SVG inline monocromatiche (sole/luna/nuvole) |
+| Scaling | URL `?w=&h=` → `scaleFactor = Math.min(w/BASE_W, h/BASE_H)` | Invariato, ripristinato dopo refactoring |
+| Layout CSS | Flexbox (instabile su WebKit 538) | CSS table display (garantito) |
+| Debug | `?debug=1` → overlay runtime | Stesso pannello, aggiornato: UA + scale + colorDepth + feature detection |
 
-Queste regole valgono per ogni file generato:
+---
 
-1. **Singolo file HTML standalone** — niente file esterni linkati salvo CDN espressamente indicati.
-2. **Viewport 2560×1440** ottimizzato; il layout deve essere leggibile a 92 ppi da distanza media.
-3. **Palette monocromatica ad alto contrasto**: nero (#000000), bianco (#FFFFFF), e al massimo 2-3 grigi (#333, #666, #BBB). **Niente gradienti, niente ombre soft, niente trasparenze**.
-4. **Font**: solo sans-serif di sistema (`font-family: Arial, Helvetica, sans-serif`) a peso ≥400. Niente font web. Dimensioni grandi (titoli ≥48px, corpo ≥24px) per leggibilità a distanza.
-5. **Bordi**: netti, almeno 2px, neri puri. Niente `border-radius` esagerati (max 4px), niente outline glow.
-6. **DOCTYPE HTML5 + meta charset utf-8 + meta viewport**.
-7. **Ogni file deve mostrare in alto un banner di intestazione** con:
-   - Titolo: `TEST LIVELLO N — <nome_test>`
-   - Timestamp di rendering (calcolato a runtime con `new Date()`)
-   - User-Agent (`navigator.userAgent`)
-   - Una checklist visiva delle feature attive a quel livello
-8. **Banner diagnostico in basso** (sempre presente, anche se il JS principale fallisce):
-   - Esito di una serie di feature-detection (vedi sotto)
-   - Errori JavaScript catturati via `window.onerror`
-9. **Auto-reload disabilitato** in tutti i livelli di test (l'idea è osservare uno stato statico, non testare il refresh).
-10. **Tutto il CSS inline nel `<head>`**, tutto il JS inline a fine `<body>`. Niente `<link>` o `<script src>` esterni se non esplicitamente richiesto.
+## File di test disponibili su GitHub Pages
 
-## Sistema di feature-detection (da includere in TUTTI i livelli)
-
-In fondo a ogni pagina, eseguire e mostrare i risultati di questi check (uno per riga, con ✓ o ✗):
-
-```javascript
-var checks = {
-  'fetch':           typeof fetch !== 'undefined',
-  'Promise':         typeof Promise !== 'undefined',
-  'XMLHttpRequest':  typeof XMLHttpRequest !== 'undefined',
-  'JSON':            typeof JSON !== 'undefined',
-  'querySelector':   typeof document.querySelector !== 'undefined',
-  'addEventListener':typeof document.addEventListener !== 'undefined',
-  'localStorage':    typeof localStorage !== 'undefined',
-  'classList':       'classList' in document.createElement('div'),
-  'flexbox':         CSS && CSS.supports && CSS.supports('display','flex'),
-  'grid':            CSS && CSS.supports && CSS.supports('display','grid'),
-  'Array.includes':  typeof Array.prototype.includes === 'function',
-  'Object.assign':   typeof Object.assign === 'function',
-  'arrow_fns':       (function(){ try { eval('var f = ()=>1'); return true; } catch(e){ return false; } })(),
-  'const_let':       (function(){ try { eval('const x=1; let y=2'); return true; } catch(e){ return false; } })(),
-  'template_literals':(function(){ try { eval('var x = `t`'); return true; } catch(e){ return false; } })(),
-  'async_await':     (function(){ try { eval('async function f(){}'); return true; } catch(e){ return false; } })()
-};
+```
+https://maarzioo.github.io/e-paper/minimal.html          ← livello 1
+https://maarzioo.github.io/e-paper/clock-test.html       ← livello 1b
+https://maarzioo.github.io/e-paper/no-svg.html           ← livello 2
+https://maarzioo.github.io/e-paper/debug.html            ← livello 3
+https://maarzioo.github.io/e-paper/                      ← produzione
 ```
 
-Non usare sintassi che potrebbe fallire **prima** del check (es. niente arrow functions nello script di check stesso — usare solo `function` ES5 puro).
+Aggiungere `?debug=1` a qualsiasi URL di test per attivare il pannello diagnostico.
+Aggiungere `?w=2560&h=1440` per forzare la risoluzione del device.
+Combinare: `debug.html?w=2560&h=1440&debug=1`
 
-## Sequenza di test progressiva
+---
 
-### LIVELLO 0 — HTML puro
+## Sequenza di test in presenza
 
-**Obiettivo**: verificare che il device renderizzi HTML/CSS basilare e che il sistema di feature-detection funzioni.
+### Livello 1 — `minimal.html?debug=1`
 
-- Solo HTML statico + CSS
-- Niente JS dinamico, **eccetto** lo script di feature-detection in fondo
-- Layout: una griglia 2×2 con quattro box (Temperatura, Umidità, Vento, Pressione) con valori **hardcoded fittizi**
-- CSS: solo proprietà supportate da WebKit 538 — float/inline-block per il layout, NIENTE flexbox o grid
-- Nome file: `test_00_static.html`
+**Testa**: CSS table layout, rendering HTML base, JS di scaling in head.  
+**Non testa**: clock, icone SVG, layout completo.
 
-### LIVELLO 1 — HTML + CSS moderno
+Esito atteso OK:
+- Testo visibile, font corretti
+- Pannello verde in basso visibile
+- UA: `AppleWebKit/538.1 ... einkapp-qt`
+- `colorDepth: 4` o `16` (greyscale e-ink)
+- `online: true`
+- Nessun errore JS in rosso
 
-**Obiettivo**: testare flexbox e grid CSS.
+Se fallisce → problema nel CSS base o nel JS di scaling (unico JS presente).
 
-- Stesso layout di Livello 0, ma usando **flexbox** per la griglia
-- Aggiungere un secondo file `test_01b_grid.html` identico ma con **CSS Grid** al posto di flexbox
-- Sempre dati hardcoded
-- Nome file: `test_01a_flexbox.html` e `test_01b_grid.html`
+---
 
-### LIVELLO 2 — JS ES5 puro (DOM manipulation)
+### Livello 1b — `clock-test.html?debug=1`
 
-**Obiettivo**: verificare che JavaScript ES5 + DOM API classiche funzionino.
+**Testa**: `setTimeout` e `setInterval` ES5 (clock live).  
+**Non testa**: icone, layout completo.
 
-- Layout flexbox (assumendo Livello 1a passi)
-- I valori dei box sono popolati via JS a runtime, ma da un **oggetto JS locale hardcoded** — niente network
-- Usare **solo ES5**: `var`, `function`, `for` loop classici, `document.getElementById`, `element.innerHTML`
-- Mostrare orario corrente con `new Date()` aggiornato ogni secondo via `setInterval`
-- Nome file: `test_02_es5_dom.html`
+Esito atteso OK:
+- L'ora in alto si aggiorna ogni minuto
+- Dopo 2 minuti di attesa l'ora è corretta
+- Nessun errore JS
 
-### LIVELLO 3 — JS ES5 + XMLHttpRequest verso API esterna
+Se fallisce (clock fermo) → `setTimeout`/`setInterval` non funzionano.  
+Azione: `ENABLE_CLOCK = False` in `config.py` → il device mostra l'ora di generazione statica.
 
-**Obiettivo**: verificare che network requests funzionino via XHR (no fetch).
+---
 
-- Tutto come Livello 2, ma i dati meteo vengono presi da **Open-Meteo** via `XMLHttpRequest`
-- Endpoint: `https://api.open-meteo.com/v1/forecast?latitude=45.07&longitude=7.66&current=temperature_2m,relative_humidity_2m,wind_speed_10m,surface_pressure&timezone=Europe%2FRome`
-- Parsing della risposta con `JSON.parse`
-- Gestione errori con `xhr.onerror` e `xhr.onreadystatechange`
-- Mostrare visibilmente nella pagina lo stato della richiesta: `IN CORSO` / `OK` / `ERRORE: <dettaglio>`
-- Nome file: `test_03_xhr.html`
+### Livello 2 — `no-svg.html?debug=1`
 
-### LIVELLO 4 — JS ES5 + fetch polyfill XHR-based
+**Testa**: layout a 3 colonne, sezione solare, previsioni, tutti i dati meteo reali, senza SVG.
 
-**Obiettivo**: verificare che un polyfill inline di `fetch()` (basato su XHR) consenta di scrivere codice fetch-style.
+Esito atteso OK:
+- 3 colonne allineate (umidità | temperatura+icona | vento)
+- Sezione "PRODUZIONE STIMATA" con valore kW
+- Previsioni OGGI/DOMANI/DOPODOMANI visibili
+- Footer con timestamp recente (entro l'ultima ora)
 
-- Stesso comportamento del Livello 3, ma il codice usa **`fetch()`** invece di XHR diretto
-- Includere un polyfill inline a inizio script che definisce `window.fetch` solo se non esiste:
+Se fallisce → il problema è nel layout completo o in una sezione specifica. Usare `?debug=1` per vedere errori JS.
 
-```javascript
-if (typeof window.fetch === 'undefined') {
-  window.fetch = function(url, opts) {
-    return new Promise(function(resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      xhr.open((opts && opts.method) || 'GET', url);
-      if (opts && opts.headers) {
-        for (var h in opts.headers) { xhr.setRequestHeader(h, opts.headers[h]); }
-      }
-      xhr.onload = function() {
-        resolve({
-          ok: xhr.status >= 200 && xhr.status < 300,
-          status: xhr.status,
-          json: function() { return Promise.resolve(JSON.parse(xhr.responseText)); },
-          text: function() { return Promise.resolve(xhr.responseText); }
-        });
-      };
-      xhr.onerror = function() { reject(new TypeError('Network request failed')); };
-      xhr.send((opts && opts.body) || null);
-    });
-  };
-}
-```
+---
 
-- **Attenzione**: questo polyfill richiede `Promise`. Se il feature-detect del Livello 0 mostra `Promise: ✗`, allora bisogna aggiungere anche un polyfill di Promise. In tal caso usare `es6-promise` da CDN o inline.
-- Nome file: `test_04_fetch_polyfill.html`
+### Livello 3 — `debug.html?debug=1`
 
-### LIVELLO 5 — fetch polyfill + Promise polyfill (se necessario)
+**Testa**: tutto il livello 2 + icone SVG inline.
 
-**Obiettivo**: testare l'aggiunta di Promise polyfill se mancante.
+Esito atteso OK:
+- Icone meteo visibili (sole/luna/nuvola/pioggia)
+- Icona condizioni attuali corretta (sole di giorno, luna di notte)
+- Icone previsioni visibili
+- Nessuna differenza di layout rispetto a `no-svg.html`
 
-- Tutto come Livello 4, ma con polyfill di Promise inline (versione minimale, max ~3KB) prima del polyfill di fetch
-- Usare la versione minimale di `promise-polyfill` adattata inline (NON da CDN, per testare offline-resilience)
-- Nome file: `test_05_promise_polyfill.html`
+Se fallisce (icone invisibili o corrotte) → SVG inline non supportato o bug nel path.  
+Azione: `SHOW_ICONS = False` in `config.py`.
 
-### LIVELLO 6 — Babel polyfill ufficiale via CDN
+---
 
-**Obiettivo**: replicare la raccomandazione ufficiale del vendor GDS.
+### Produzione — `index.html`
 
-- Stesso codice del Livello 4, ma in cima al `<head>` aggiungere:
+Solo dopo aver verificato i livelli precedenti.
 
-```html
-<script src="https://cdn.jsdelivr.net/npm/babel-polyfill@6.26.0/dist/polyfill.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/whatwg-fetch@3.6.20/dist/fetch.umd.js"></script>
-```
+Esito atteso OK:
+- Identico a `debug.html` ma senza pannello verde
+- Footer: "Aggiornato: [timestamp] — prossimo: [ora futura]"
+- Clock si aggiorna ogni minuto
 
-- Il resto del JS può usare `fetch()` direttamente senza polyfill inline
-- Nome file: `test_06_babel_cdn.html`
+---
 
-### LIVELLO 7 — Sintassi ES6+ moderna
+## Tabella risultati (da compilare in presenza)
 
-**Obiettivo**: testare se WebKit 538 (con o senza polyfill) accetta sintassi moderna a livello di PARSER, non solo di runtime.
+| File | Render OK | Clock OK | Layout OK | Icone OK | colorDepth | UA WebKit | Errori JS | Note |
+|---|---|---|---|---|---|---|---|---|
+| minimal.html | | — | — | — | | | | |
+| clock-test.html | | | — | — | | | | |
+| no-svg.html | | | | — | | | | |
+| debug.html | | | | | | | | |
+| index.html | | | | | | | | |
 
-⚠️ Nota critica: i polyfill **non risolvono problemi di sintassi**. Se WebKit 538 non parsa `const`, `let`, arrow functions, template literals, allora l'intero script verrà rifiutato all'inizio. Questo livello serve a verificare il limite del parser.
+---
 
-- Riscrivere il codice del Livello 4 usando: `const`/`let`, arrow functions, template literals, destructuring base, `Array.prototype.map/filter`
-- Nome file: `test_07_es6_syntax.html`
+## Interpretazione dei risultati
 
-### LIVELLO 8 — async/await
+| Primo livello che fallisce | Causa probabile | Azione |
+|---|---|---|
+| minimal.html | CSS table o JS scaling | Verificare errori JS nel pannello; testare senza `?debug=1` |
+| clock-test.html | `setTimeout`/`setInterval` | `ENABLE_CLOCK = False` |
+| no-svg.html | Layout completo o dati | Guardare quale sezione manca; errori JS nel pannello |
+| debug.html | SVG inline | `SHOW_ICONS = False` |
 
-**Obiettivo**: testare se il parser accetta async/await.
+Se **tutto funziona**: `index.html` è pronto per produzione stabile.
 
-- Come Livello 7 ma con `async function` e `await` per le chiamate fetch
-- Nome file: `test_08_async_await.html`
+---
 
-### LIVELLO 9 — Versione finale realistica
+## Feature detection — valori attesi su WebKit 538
 
-**Obiettivo**: replicare la complessità della dashboard `index.html` originale, ma usando solo le feature che hanno passato i livelli precedenti.
+| Feature | Atteso su device | Motivo |
+|---|---|---|
+| fetch | ✗ | Non disponibile su WebKit 538 |
+| Promise | ✗ | ES2015, non nativo su Safari 7 |
+| XMLHttpRequest | ✓ | Disponibile da sempre |
+| JSON | ✓ | Disponibile da Safari 4 |
+| querySelector | ✓ | Disponibile da Safari 3.1 |
+| addEventListener | ✓ | Disponibile da Safari 1 |
+| localStorage | ✓ / ✗ | Dipende dalla configurazione del browser |
+| classList | ✓ | Disponibile da Safari 7 |
+| flexbox | ✗ / ✓ | Incerto — testato come rotto su WebKit 538 |
+| grid | ✗ | Non supportato |
+| Array.includes | ✗ | ES2016 |
+| Object.assign | ✗ | ES2015 |
+| arrow functions | ✗ | ES2015 parser |
+| const/let | ✗ | ES2015 parser |
+| template literals | ✗ | ES2015 parser |
+| async/await | ✗ | ES2017 parser |
 
-- A questo punto si conoscono i limiti reali; produrre una versione di `index.html` che usi:
-  - Il livello più alto di sintassi che ha funzionato
-  - Le API che hanno funzionato (XHR o fetch polyfillato)
-  - Il modello PV semplificato già presente in `index.html`
-  - Open-Meteo come fonte dati
-  - Calcolo solare (sunrise/sunset, UV index, radiazione)
-- Nome file: `test_09_final_index.html`
-
-## Output atteso da Claude Code
-
-Per ciascun livello, generare il file HTML completo e funzionante secondo le specifiche sopra. I file devono essere:
-
-1. **Autocontenuti** e immediatamente caricabili sul device per il test
-2. **Visivamente identificabili** — ogni livello mostra chiaramente in alto quale livello è e cosa sta testando
-3. **Diagnostici** — anche in caso di fallimento parziale, il banner in basso deve mostrare cosa è andato storto
-
-Generare anche un file riassuntivo `README_test_protocol.md` che spieghi:
-- Come caricare i file sul device (assumere upload via portale GDS DMS o copia su webserver locale)
-- L'ordine di test consigliato
-- Una tabella vuota da compilare con i risultati per ciascun livello (colonne: file, render OK, dati visualizzati OK, errori JS, note)
-- Una sezione "Interpretazione dei risultati" che spieghi cosa fare in base al primo livello che fallisce
-
-## Note finali
-
-- **Non includere riferimenti a font esterni**, anche se Google Fonts dovesse funzionare — sono un fattore di latenza e di possibile fallimento su 4G.
-- **Tutti i fetch verso Open-Meteo** devono includere un timeout di 10 secondi e gestione dell'errore visibile.
-- **I valori meteo hardcoded** nei livelli 0-2 devono essere plausibili per Torino in stagione corrente (es. T=22°C, RH=55%, vento=8 km/h, pressione=1015 hPa).
-- I file devono essere salvati in `/home/claude/test_levels/` per essere poi presentati all'utente.
+Se sul device `XMLHttpRequest`, `JSON`, `querySelector`, `addEventListener` risultano ✗, c'è un problema più fondamentale nel browser (configurazione restrittiva, modalità sandbox, ecc.).
