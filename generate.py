@@ -53,15 +53,6 @@ PROFILES = [
         'feature_detection': True,
         'capture_errors':    True,
     },
-    {
-        'output': 'flexbox.html',
-        'overrides': {
-            'DEBUG':     True,
-            'CSS_LEVEL': 'flexbox',
-        },
-        'feature_detection': True,
-        'capture_errors':    True,
-    },
 ]
 
 
