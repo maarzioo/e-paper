@@ -16,42 +16,35 @@ from core import fetch_weather, build_html
 # PROFILI
 # Ogni profilo sovrascrive i flag di config.py per quella generazione.
 # Una sola chiamata API, N file in output.
+# Il pannello debug è attivabile su ogni file con ?debug=1 nell'URL.
 # ------------------------------------------------------------------ #
 
 PROFILES = [
     {
-        'output': 'index.html',
-        'overrides': {},
-        'feature_detection': False,
-        'capture_errors':    False,
+        'output':      'index.html',   # produzione: nessun pannello debug
+        'overrides':   {},
+        'debug_panel': False,
     },
     {
-        'output': 'minimal.html',
-        'overrides': {
+        'output':      'minimal.html', # livello 1: solo HTML/CSS, no JS/icone
+        'overrides':   {
             'ENABLE_SOLAR':    False,
             'ENABLE_FORECAST': False,
             'ENABLE_CLOCK':    False,
             'SHOW_ICONS':      False,
             'DEBUG':           False,
         },
-        'feature_detection': True,
-        'capture_errors':    True,
+        'debug_panel': True,
     },
     {
-        'output': 'no-svg.html',
-        'overrides': {
-            'SHOW_ICONS': False,
-        },
-        'feature_detection': False,
-        'capture_errors':    True,
+        'output':      'no-svg.html',  # livello 2: tutto senza icone SVG
+        'overrides':   {'SHOW_ICONS': False},
+        'debug_panel': True,
     },
     {
-        'output': 'debug.html',
-        'overrides': {
-            'DEBUG': True,
-        },
-        'feature_detection': False,
-        'capture_errors':    True,
+        'output':      'debug.html',   # livello 3: dashboard completa
+        'overrides':   {'DEBUG': True},
+        'debug_panel': True,
     },
 ]
 
@@ -76,11 +69,7 @@ def main():
 
     for profile in PROFILES:
         saved = _apply(profile.get('overrides', {}))
-        html  = build_html(
-            data, now,
-            feature_detection=profile.get('feature_detection', False),
-            capture_errors=profile.get('capture_errors', False),
-        )
+        html  = build_html(data, now, debug_panel=profile.get('debug_panel', False))
         _restore(saved)
 
         path = profile['output']

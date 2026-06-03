@@ -104,75 +104,47 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
 <body>
   <div class="header">
     <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
-    <div class="header-sub"><span class="datestamp">Mer 03 Giu 2026 21:02</span></div>
+    <div class="header-sub"><span class="datestamp">Mer 03 Giu 2026 21:21</span></div>
   </div>
   <div class="section-title">CONDIZIONI ATTUALI</div>
 <div class="conditions-wrap">
   <div class="col col-left">
-    <div class="item"><div class="label">Umidità</div><div class="value">30%</div></div>
+    <div class="item"><div class="label">Umidità</div><div class="value">32%</div></div>
     <div class="item"><div class="label">Precipitazioni</div><div class="value">0.0 mm</div></div>
-    <div class="item"><div class="label">Indice UV</div><div class="value">0.1 (Basso)</div></div>
+    <div class="item"><div class="label">Indice UV</div><div class="value">0.0 (Basso)</div></div>
   </div>
   <div class="col col-center">
     
-    <div class="cond-desc">Parzialmente nuvoloso</div>
-    <div><span class="temp-big">25.1</span><span class="temp-unit">°C</span></div>
+    <div class="cond-desc">Cielo sereno</div>
+    <div><span class="temp-big">24.8</span><span class="temp-unit">°C</span></div>
     <div class="feels">percepiti 22.9°C</div>
   </div>
   <div class="col col-right">
-    <div class="item"><div class="label">Vento</div><div class="value">8 km/h ESE (raffica 22)</div></div>
-    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">45%</div></div>
-    <div class="item"><div class="label">Irradianza</div><div class="value">11 W/m²</div></div>
+    <div class="item"><div class="label">Vento</div><div class="value">8 km/h ESE (raffica 21)</div></div>
+    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">34%</div></div>
+    <div class="item"><div class="label">Irradianza</div><div class="value">0 W/m²</div></div>
   </div>
 </div>
-  <div class="footer">Aggiornato: Mer 03 Giu 2026 21:02 — prossimo: 22:02</div>
-<div style="border-top:3px solid #000;padding:16px 32px;font-family:Arial,sans-serif;">
-<div style="font-weight:bold;font-size:28px;margin-bottom:12px;">FEATURE DETECTION — WEBKIT 538</div>
-<div id="feat-list" style="column-count:2;font-size:22px;line-height:1.6;"></div>
-<script>
-  (function() {
-    var checks = [
-      ["fetch",             function(){ return typeof fetch !== "undefined"; }],
-      ["Promise",           function(){ return typeof Promise !== "undefined"; }],
-      ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],
-      ["JSON",              function(){ return typeof JSON !== "undefined"; }],
-      ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],
-      ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],
-      ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],
-      ["classList",         function(){ return "classList" in document.createElement("div"); }],
-      ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],
-      ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],
-      ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],
-      ["Object.assign",     function(){ return typeof Object.assign === "function"; }],
-      ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],
-      ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],
-      ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],
-      ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]
-    ];
-    var html = "";
-    for (var i = 0; i < checks.length; i++) {
-      var ok = false;
-      try { ok = checks[i][1](); } catch(e) {}
-      html += "<div style=\"margin:4px 16px 4px 0;\">" + (ok ? "\u2713" : "\u2717") + " " + checks[i][0] + "</div>";
-    }
-    document.getElementById("feat-list").innerHTML = html;
-  })();
-</script>
-</div>
+  <div class="footer">Aggiornato: Mer 03 Giu 2026 21:21 — prossimo: 22:21</div>
 <style>
-  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,0.88);color:#0f0;font-family:monospace;font-size:22px;padding:10px 14px;z-index:9999;word-break:break-all;}
+  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;max-height:60vh;overflow-y:auto;background:rgba(0,0,0,0.9);color:#0f0;font-family:monospace;font-size:20px;padding:10px 14px;z-index:9999;word-break:break-all;}
   .dbg-row{margin:3px 0;}
-  .dbg-err{color:#ff5555;}
+  .dbg-sep{border-top:1px solid #0a0;margin:6px 0;}
+  .dbg-checks{-webkit-column-count:2;column-count:2;margin-top:2px;}
+  .dbg-err{color:#ff5555;margin-top:4px;}
 </style>
 <div class="dbg-panel" id="dbgPanel">
   <div class="dbg-row" id="dbgDims"></div>
   <div class="dbg-row" id="dbgScreen"></div>
   <div class="dbg-row" id="dbgOnline"></div>
   <div class="dbg-row" id="dbgUA"></div>
-  <div class="dbg-row dbg-err" id="dbgError"></div>
+  <div class="dbg-sep"></div>
+  <div class="dbg-checks" id="dbgChecks"></div>
+  <div class="dbg-err"    id="dbgError"></div>
 </div>
 <script>
   (function() {
+    if (_qp("debug") !== "1") return;
     var p = document.getElementById("dbgPanel");
     if (!p) return;
     p.style.display = "block";
@@ -180,16 +152,44 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
     var scr  = document.getElementById("dbgScreen");
     var onl  = document.getElementById("dbgOnline");
     var ua   = document.getElementById("dbgUA");
+    var chks = document.getElementById("dbgChecks");
     var err  = document.getElementById("dbgError");
     if (dims) dims.textContent = "viewport: " + screenW + "x" + screenH
       + " | scale: " + (typeof scaleFactor !== "undefined" ? scaleFactor.toFixed(3) : "?")
       + " | window: " + window.innerWidth + "x" + window.innerHeight;
-    if (scr)  scr.textContent  = "screen: " + screen.width + "x" + screen.height
+    if (scr)  scr.textContent = "screen: " + screen.width + "x" + screen.height
       + " | colorDepth: " + screen.colorDepth
       + " | pixelRatio: " + (window.devicePixelRatio || "?");
-    if (onl)  onl.textContent  = "online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();
-    if (ua)   ua.textContent   = "UA: " + navigator.userAgent;
-    if (err && _dbgLastError)  err.textContent = _dbgLastError;
+    if (onl)  onl.textContent = "online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();
+    if (ua)   ua.textContent  = "UA: " + navigator.userAgent;
+    if (chks) {
+      var checks = [
+        ["fetch",             function(){ return typeof fetch !== "undefined"; }],
+        ["Promise",           function(){ return typeof Promise !== "undefined"; }],
+        ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],
+        ["JSON",              function(){ return typeof JSON !== "undefined"; }],
+        ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],
+        ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],
+        ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],
+        ["classList",         function(){ return "classList" in document.createElement("div"); }],
+        ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],
+        ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],
+        ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],
+        ["Object.assign",     function(){ return typeof Object.assign === "function"; }],
+        ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],
+        ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],
+        ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],
+        ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]
+      ];
+      var html = "";
+      for (var i = 0; i < checks.length; i++) {
+        var ok = false;
+        try { ok = checks[i][1](); } catch(e) {}
+        html += "<div>" + (ok ? "\u2713" : "\u2717") + " " + checks[i][0] + "</div>";
+      }
+      chks.innerHTML = html;
+    }
+    if (err && _dbgLastError) err.textContent = _dbgLastError;
   })();
 </script>
 </body>

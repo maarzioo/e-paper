@@ -408,29 +408,34 @@ def _build_onerror_js():
     )
 
 
-def _build_debug_overlay_html(page_refresh_s):
+def _build_debug_panel_html():
     """
-    Pannello fisso in basso (position:fixed) — non occupa spazio nella pagina.
-    Stile: sfondo scuro semitrasparente, testo verde monocromatico, font monospace.
-    Adattato dalla vecchia versione: rimossi fetch/API (non usati), aggiunti scale e innerWindow.
+    Pannello unificato: device info + feature detection + errori JS.
+    Posizione fissa in basso, attivato solo con ?debug=1 nell'URL.
+    Usa _qp() definita nel build_scaling_js() del head.
     """
     return (
         '<style>\n'
-        '  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;'
-        'background:rgba(0,0,0,0.88);color:#0f0;font-family:monospace;'
-        'font-size:22px;padding:10px 14px;z-index:9999;word-break:break-all;}\n'
+        '  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;max-height:60vh;overflow-y:auto;'
+        'background:rgba(0,0,0,0.9);color:#0f0;font-family:monospace;'
+        'font-size:20px;padding:10px 14px;z-index:9999;word-break:break-all;}\n'
         '  .dbg-row{margin:3px 0;}\n'
-        '  .dbg-err{color:#ff5555;}\n'
+        '  .dbg-sep{border-top:1px solid #0a0;margin:6px 0;}\n'
+        '  .dbg-checks{-webkit-column-count:2;column-count:2;margin-top:2px;}\n'
+        '  .dbg-err{color:#ff5555;margin-top:4px;}\n'
         '</style>\n'
         '<div class="dbg-panel" id="dbgPanel">\n'
         '  <div class="dbg-row" id="dbgDims"></div>\n'
         '  <div class="dbg-row" id="dbgScreen"></div>\n'
         '  <div class="dbg-row" id="dbgOnline"></div>\n'
         '  <div class="dbg-row" id="dbgUA"></div>\n'
-        '  <div class="dbg-row dbg-err" id="dbgError"></div>\n'
+        '  <div class="dbg-sep"></div>\n'
+        '  <div class="dbg-checks" id="dbgChecks"></div>\n'
+        '  <div class="dbg-err"    id="dbgError"></div>\n'
         '</div>\n'
         '<script>\n'
         '  (function() {\n'
+        '    if (_qp("debug") !== "1") return;\n'
         '    var p = document.getElementById("dbgPanel");\n'
         '    if (!p) return;\n'
         '    p.style.display = "block";\n'
@@ -438,57 +443,46 @@ def _build_debug_overlay_html(page_refresh_s):
         '    var scr  = document.getElementById("dbgScreen");\n'
         '    var onl  = document.getElementById("dbgOnline");\n'
         '    var ua   = document.getElementById("dbgUA");\n'
+        '    var chks = document.getElementById("dbgChecks");\n'
         '    var err  = document.getElementById("dbgError");\n'
         '    if (dims) dims.textContent = "viewport: " + screenW + "x" + screenH\n'
         '      + " | scale: " + (typeof scaleFactor !== "undefined" ? scaleFactor.toFixed(3) : "?")\n'
         '      + " | window: " + window.innerWidth + "x" + window.innerHeight;\n'
-        '    if (scr)  scr.textContent  = "screen: " + screen.width + "x" + screen.height\n'
+        '    if (scr)  scr.textContent = "screen: " + screen.width + "x" + screen.height\n'
         '      + " | colorDepth: " + screen.colorDepth\n'
         '      + " | pixelRatio: " + (window.devicePixelRatio || "?");\n'
-        '    if (onl)  onl.textContent  = "online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();\n'
-        '    if (ua)   ua.textContent   = "UA: " + navigator.userAgent;\n'
-        '    if (err && _dbgLastError)  err.textContent = _dbgLastError;\n'
-        '  })();\n'
-        '</script>\n'
-    )
-
-
-def _build_feature_detection_html():
-    """Pannello feature-detection ES5 puro: mostra cosa supporta il browser."""
-    return (
-        '<div style="border-top:3px solid #000;padding:16px 32px;font-family:Arial,sans-serif;">\n'
-        '<div style="font-weight:bold;font-size:28px;margin-bottom:12px;">FEATURE DETECTION — WEBKIT 538</div>\n'
-        '<div id="feat-list" style="column-count:2;font-size:22px;line-height:1.6;"></div>\n'
-        '<script>\n'
-        '  (function() {\n'
-        '    var checks = [\n'
-        '      ["fetch",             function(){ return typeof fetch !== "undefined"; }],\n'
-        '      ["Promise",           function(){ return typeof Promise !== "undefined"; }],\n'
-        '      ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],\n'
-        '      ["JSON",              function(){ return typeof JSON !== "undefined"; }],\n'
-        '      ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],\n'
-        '      ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],\n'
-        '      ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],\n'
-        '      ["classList",         function(){ return "classList" in document.createElement("div"); }],\n'
-        '      ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],\n'
-        '      ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],\n'
-        '      ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],\n'
-        '      ["Object.assign",     function(){ return typeof Object.assign === "function"; }],\n'
-        '      ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],\n'
-        '      ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],\n'
-        '      ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],\n'
-        '      ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]\n'
-        '    ];\n'
-        '    var html = "";\n'
-        '    for (var i = 0; i < checks.length; i++) {\n'
-        '      var ok = false;\n'
-        '      try { ok = checks[i][1](); } catch(e) {}\n'
-        '      html += "<div style=\\"margin:4px 16px 4px 0;\\">" + (ok ? "\\u2713" : "\\u2717") + " " + checks[i][0] + "</div>";\n'
+        '    if (onl)  onl.textContent = "online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();\n'
+        '    if (ua)   ua.textContent  = "UA: " + navigator.userAgent;\n'
+        '    if (chks) {\n'
+        '      var checks = [\n'
+        '        ["fetch",             function(){ return typeof fetch !== "undefined"; }],\n'
+        '        ["Promise",           function(){ return typeof Promise !== "undefined"; }],\n'
+        '        ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],\n'
+        '        ["JSON",              function(){ return typeof JSON !== "undefined"; }],\n'
+        '        ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],\n'
+        '        ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],\n'
+        '        ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],\n'
+        '        ["classList",         function(){ return "classList" in document.createElement("div"); }],\n'
+        '        ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],\n'
+        '        ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],\n'
+        '        ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],\n'
+        '        ["Object.assign",     function(){ return typeof Object.assign === "function"; }],\n'
+        '        ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],\n'
+        '        ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],\n'
+        '        ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],\n'
+        '        ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]\n'
+        '      ];\n'
+        '      var html = "";\n'
+        '      for (var i = 0; i < checks.length; i++) {\n'
+        '        var ok = false;\n'
+        '        try { ok = checks[i][1](); } catch(e) {}\n'
+        '        html += "<div>" + (ok ? "\\u2713" : "\\u2717") + " " + checks[i][0] + "</div>";\n'
+        '      }\n'
+        '      chks.innerHTML = html;\n'
         '    }\n'
-        '    document.getElementById("feat-list").innerHTML = html;\n'
+        '    if (err && _dbgLastError) err.textContent = _dbgLastError;\n'
         '  })();\n'
         '</script>\n'
-        '</div>\n'
     )
 
 
@@ -523,7 +517,7 @@ def build_clock_js():
 # GENERAZIONE HTML
 # ------------------------------------------------------------------ #
 
-def build_html(data, generated_at, feature_detection=False, capture_errors=False):
+def build_html(data, generated_at, debug_panel=False):
     cur   = data['current']
     daily = data['daily']
 
@@ -648,10 +642,9 @@ def build_html(data, generated_at, feature_detection=False, capture_errors=False
             ' | Refresh: ' + str(config.PAGE_REFRESH_S) + 's'
         )
 
-    clock_js    = build_clock_js()
-    onerror_js  = _build_onerror_js() if capture_errors else ''
-    feat_html   = _build_feature_detection_html() if feature_detection else ''
-    overlay_html = _build_debug_overlay_html(config.PAGE_REFRESH_S) if capture_errors else ''
+    clock_js   = build_clock_js()
+    onerror_js = _build_onerror_js() if debug_panel else ''
+    panel_html = _build_debug_panel_html() if debug_panel else ''
 
     # ---- header clock placeholder ----
     if config.ENABLE_CLOCK:
@@ -683,8 +676,7 @@ def build_html(data, generated_at, feature_detection=False, capture_errors=False
         + conditions_html
         + forecast_html +
         '  <div class="footer">' + footer_content + '</div>\n'
-        + feat_html
-        + overlay_html
+        + panel_html
         + clock_js +
         '</body>\n'
         '</html>\n'
