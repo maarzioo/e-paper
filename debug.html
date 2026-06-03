@@ -104,7 +104,7 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
 <body>
   <div class="header">
     <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
-    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 03 Giu 2026</span><span class="clock" id="clock-time">20:54</span></div>
+    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 03 Giu 2026</span><span class="clock" id="clock-time">21:02</span></div>
   </div>
   <div class="section-title">CONDIZIONI ATTUALI</div>
 <div class="solar-section">
@@ -115,18 +115,18 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
   <div class="col col-left">
     <div class="item"><div class="label">Umidità</div><div class="value">30%</div></div>
     <div class="item"><div class="label">Precipitazioni</div><div class="value">0.0 mm</div></div>
-    <div class="item"><div class="label">Indice UV</div><div class="value">0.2 (Basso)</div></div>
+    <div class="item"><div class="label">Indice UV</div><div class="value">0.1 (Basso)</div></div>
   </div>
   <div class="col col-center">
     <div class="icon-current"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="35" cy="32" r="13" fill="none" stroke="#000" stroke-width="4"/><line x1="35" y1="11" x2="35" y2="16" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="35" y1="48" x2="35" y2="53" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="14" y1="32" x2="19" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="51" y1="32" x2="56" y2="32" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="18" x2="25" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="18" x2="45" y2="22" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="21" y1="46" x2="25" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><line x1="49" y1="46" x2="45" y2="42" stroke="#000" stroke-width="4" stroke-linecap="round"/><path d="M22,78 Q10,78 10,65 Q10,53 22,51 Q23,37 38,37 Q49,37 54,46 Q64,42 72,50 Q85,50 85,64 Q85,78 70,78Z" fill="white" stroke="#000" stroke-width="4" stroke="#000" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="cond-desc">Parzialmente nuvoloso</div>
-    <div><span class="temp-big">25.4</span><span class="temp-unit">°C</span></div>
-    <div class="feels">percepiti 23.1°C</div>
+    <div><span class="temp-big">25.1</span><span class="temp-unit">°C</span></div>
+    <div class="feels">percepiti 22.9°C</div>
   </div>
   <div class="col col-right">
-    <div class="item"><div class="label">Vento</div><div class="value">9 km/h ESE (raffica 23)</div></div>
-    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">34%</div></div>
-    <div class="item"><div class="label">Irradianza</div><div class="value">30 W/m²</div></div>
+    <div class="item"><div class="label">Vento</div><div class="value">8 km/h ESE (raffica 22)</div></div>
+    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">45%</div></div>
+    <div class="item"><div class="label">Irradianza</div><div class="value">11 W/m²</div></div>
   </div>
 </div>
 <div class="section-title">PREVISIONI</div>
@@ -162,7 +162,7 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
   <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:43 – 21:12</div></div>
 </div>
 </div>
-  <div class="footer">Aggiornato: Mer 03 Giu 2026 20:54 — prossimo: 21:54 | CSS: basic | Icone: sì | Display: 2560x1440 | Refresh: 3600s</div>
+  <div class="footer">Aggiornato: Mer 03 Giu 2026 21:02 — prossimo: 22:02 | CSS: basic | Icone: sì | Display: 2560x1440 | Refresh: 3600s</div>
 <style>
   .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,0.88);color:#0f0;font-family:monospace;font-size:22px;padding:10px 14px;z-index:9999;word-break:break-all;}
   .dbg-row{margin:3px 0;}
@@ -170,6 +170,7 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
 </style>
 <div class="dbg-panel" id="dbgPanel">
   <div class="dbg-row" id="dbgDims"></div>
+  <div class="dbg-row" id="dbgScreen"></div>
   <div class="dbg-row" id="dbgOnline"></div>
   <div class="dbg-row" id="dbgUA"></div>
   <div class="dbg-row dbg-err" id="dbgError"></div>
@@ -180,13 +181,17 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
     if (!p) return;
     p.style.display = "block";
     var dims = document.getElementById("dbgDims");
+    var scr  = document.getElementById("dbgScreen");
     var onl  = document.getElementById("dbgOnline");
     var ua   = document.getElementById("dbgUA");
     var err  = document.getElementById("dbgError");
-    if (dims) dims.textContent = "Display: " + screenW + "x" + screenH
+    if (dims) dims.textContent = "viewport: " + screenW + "x" + screenH
       + " | scale: " + (typeof scaleFactor !== "undefined" ? scaleFactor.toFixed(3) : "?")
       + " | window: " + window.innerWidth + "x" + window.innerHeight;
-    if (onl)  onl.textContent  = "Online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();
+    if (scr)  scr.textContent  = "screen: " + screen.width + "x" + screen.height
+      + " | colorDepth: " + screen.colorDepth
+      + " | pixelRatio: " + (window.devicePixelRatio || "?");
+    if (onl)  onl.textContent  = "online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();
     if (ua)   ua.textContent   = "UA: " + navigator.userAgent;
     if (err && _dbgLastError)  err.textContent = _dbgLastError;
   })();

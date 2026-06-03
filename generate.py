@@ -35,7 +35,7 @@ PROFILES = [
             'DEBUG':           False,
         },
         'feature_detection': True,
-        'capture_errors':    False,
+        'capture_errors':    True,
     },
     {
         'output': 'no-svg.html',
@@ -43,7 +43,7 @@ PROFILES = [
             'SHOW_ICONS': False,
         },
         'feature_detection': False,
-        'capture_errors':    False,
+        'capture_errors':    True,
     },
     {
         'output': 'debug.html',
