@@ -104,7 +104,7 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
 <body>
   <div class="header">
     <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
-    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 03 Giu 2026</span><span class="clock" id="clock-time">20:46</span></div>
+    <div class="header-sub"><span class="datestamp" id="clock-date">Mer 03 Giu 2026</span><span class="clock" id="clock-time">20:54</span></div>
   </div>
   <div class="section-title">CONDIZIONI ATTUALI</div>
 <div class="solar-section">
@@ -162,7 +162,7 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
   <div class="f-row"><div class="f-label">Alba / Tramonto</div><div class="f-value">05:43 – 21:12</div></div>
 </div>
 </div>
-  <div class="footer">Aggiornato: Mer 03 Giu 2026 20:46 — prossimo: 21:46 | CSS: basic | Icone: sì | Display: 2560x1440 | Refresh: 3600s</div>
+  <div class="footer">Aggiornato: Mer 03 Giu 2026 20:54 — prossimo: 21:54 | CSS: basic | Icone: sì | Display: 2560x1440 | Refresh: 3600s</div>
 <style>
   .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(0,0,0,0.88);color:#0f0;font-family:monospace;font-size:22px;padding:10px 14px;z-index:9999;word-break:break-all;}
   .dbg-row{margin:3px 0;}
@@ -171,7 +171,6 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
 <div class="dbg-panel" id="dbgPanel">
   <div class="dbg-row" id="dbgDims"></div>
   <div class="dbg-row" id="dbgOnline"></div>
-  <div class="dbg-row" id="dbgRefresh"></div>
   <div class="dbg-row" id="dbgUA"></div>
   <div class="dbg-row dbg-err" id="dbgError"></div>
 </div>
@@ -182,14 +181,12 @@ body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif;
     p.style.display = "block";
     var dims = document.getElementById("dbgDims");
     var onl  = document.getElementById("dbgOnline");
-    var ref  = document.getElementById("dbgRefresh");
     var ua   = document.getElementById("dbgUA");
     var err  = document.getElementById("dbgError");
     if (dims) dims.textContent = "Display: " + screenW + "x" + screenH
       + " | scale: " + (typeof scaleFactor !== "undefined" ? scaleFactor.toFixed(3) : "?")
       + " | window: " + window.innerWidth + "x" + window.innerHeight;
     if (onl)  onl.textContent  = "Online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();
-    if (ref)  ref.textContent  = "Refresh: ogni 3600s";
     if (ua)   ua.textContent   = "UA: " + navigator.userAgent;
     if (err && _dbgLastError)  err.textContent = _dbgLastError;
   })();
