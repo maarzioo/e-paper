@@ -397,16 +397,56 @@ def build_scaling_js():
 # ------------------------------------------------------------------ #
 
 def _build_onerror_js():
-    """Cattura errori JS e li mostra in un div dedicato."""
+    """Cattura errori JS nel head — senza accesso al DOM (body non ancora parsato)."""
     return (
         '<script>\n'
-        '  window._jsErrors = [];\n'
+        '  var _dbgLastError = "";\n'
         '  window.onerror = function(msg, src, line) {\n'
-        '    window._jsErrors.push(msg + " (" + (src || "") + ":" + (line || "") + ")");\n'
-        '    var el = document.getElementById("js-error-box");\n'
-        '    if (el) { el.style.display = "block"; el.innerHTML = "<strong>ERRORI JS:</strong><br>" + window._jsErrors.join("<br>"); }\n'
-        '    return false;\n'
+        '    _dbgLastError = "JS ERR: " + msg + " (" + (src || "").split("/").pop() + ":" + (line || "") + ")";\n'
         '  };\n'
+        '</script>\n'
+    )
+
+
+def _build_debug_overlay_html(page_refresh_s):
+    """
+    Pannello fisso in basso (position:fixed) — non occupa spazio nella pagina.
+    Stile: sfondo scuro semitrasparente, testo verde monocromatico, font monospace.
+    Adattato dalla vecchia versione: rimossi fetch/API (non usati), aggiunti scale e innerWindow.
+    """
+    return (
+        '<style>\n'
+        '  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;'
+        'background:rgba(0,0,0,0.88);color:#0f0;font-family:monospace;'
+        'font-size:22px;padding:10px 14px;z-index:9999;word-break:break-all;}\n'
+        '  .dbg-row{margin:3px 0;}\n'
+        '  .dbg-err{color:#ff5555;}\n'
+        '</style>\n'
+        '<div class="dbg-panel" id="dbgPanel">\n'
+        '  <div class="dbg-row" id="dbgDims"></div>\n'
+        '  <div class="dbg-row" id="dbgOnline"></div>\n'
+        '  <div class="dbg-row" id="dbgRefresh"></div>\n'
+        '  <div class="dbg-row" id="dbgUA"></div>\n'
+        '  <div class="dbg-row dbg-err" id="dbgError"></div>\n'
+        '</div>\n'
+        '<script>\n'
+        '  (function() {\n'
+        '    var p = document.getElementById("dbgPanel");\n'
+        '    if (!p) return;\n'
+        '    p.style.display = "block";\n'
+        '    var dims = document.getElementById("dbgDims");\n'
+        '    var onl  = document.getElementById("dbgOnline");\n'
+        '    var ref  = document.getElementById("dbgRefresh");\n'
+        '    var ua   = document.getElementById("dbgUA");\n'
+        '    var err  = document.getElementById("dbgError");\n'
+        '    if (dims) dims.textContent = "Display: " + screenW + "x" + screenH\n'
+        '      + " | scale: " + (typeof scaleFactor !== "undefined" ? scaleFactor.toFixed(3) : "?")\n'
+        '      + " | window: " + window.innerWidth + "x" + window.innerHeight;\n'
+        '    if (onl)  onl.textContent  = "Online: " + navigator.onLine + " | " + new Date().toLocaleTimeString();\n'
+        '    if (ref)  ref.textContent  = "Refresh: ogni ' + str(page_refresh_s) + 's";\n'
+        '    if (ua)   ua.textContent   = "UA: " + navigator.userAgent;\n'
+        '    if (err && _dbgLastError)  err.textContent = _dbgLastError;\n'
+        '  })();\n'
         '</script>\n'
     )
 
@@ -606,13 +646,10 @@ def build_html(data, generated_at, feature_detection=False, capture_errors=False
             ' | Refresh: ' + str(config.PAGE_REFRESH_S) + 's'
         )
 
-    clock_js   = build_clock_js()
-    onerror_js = _build_onerror_js() if capture_errors else ''
-    feat_html  = _build_feature_detection_html() if feature_detection else ''
-    error_box  = (
-        '<div id="js-error-box" style="display:none;border:3px solid #000;'
-        'padding:12px 32px;font-size:22px;margin:8px 32px;"></div>\n'
-    ) if capture_errors else ''
+    clock_js    = build_clock_js()
+    onerror_js  = _build_onerror_js() if capture_errors else ''
+    feat_html   = _build_feature_detection_html() if feature_detection else ''
+    overlay_html = _build_debug_overlay_html(config.PAGE_REFRESH_S) if capture_errors else ''
 
     # ---- header clock placeholder ----
     if config.ENABLE_CLOCK:
@@ -644,8 +681,8 @@ def build_html(data, generated_at, feature_detection=False, capture_errors=False
         + conditions_html
         + forecast_html +
         '  <div class="footer">' + footer_content + '</div>\n'
-        + error_box
         + feat_html
+        + overlay_html
         + clock_js +
         '</body>\n'
         '</html>\n'

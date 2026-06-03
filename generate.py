@@ -50,7 +50,7 @@ PROFILES = [
         'overrides': {
             'DEBUG': True,
         },
-        'feature_detection': True,
+        'feature_detection': False,
         'capture_errors':    True,
     },
 ]
