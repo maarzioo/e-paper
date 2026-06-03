@@ -138,16 +138,17 @@ def calc_solar(temp, ghi):
 
 _S = ' stroke="#000" stroke-linecap="round" stroke-linejoin="round"'
 
-# Luna: cerchio outline + cerchio bianco sfalsato → falce, stesso stile del sole
+# Luna: falce solida nera — arco esterno (r=36) + arco interno più stretto (rx=20)
+# fill="#000" dà peso visivo simile al sole; la forma a falce è immediatamente riconoscibile
 _MOON = (
-    '<circle cx="50" cy="50" r="32" fill="none" stroke="#000" stroke-width="5"/>'
-    '<circle cx="63" cy="43" r="25" fill="#fff" stroke="none"/>'
+    '<path d="M50,14 A36,36 0 1 0 50,86 A20,36 0 1 1 50,14Z"'
+    ' fill="#000" stroke="none"/>'
 )
 
-# Falce piccola per "notte parzialmente nuvoloso" (sostituisce il sole piccolo)
+# Falce piccola per "notte parzialmente nuvoloso" (sostituisce il sole piccolo in alto a sinistra)
 _MOON_SMALL = (
-    '<circle cx="30" cy="25" r="14" fill="none" stroke="#000" stroke-width="3.5"/>'
-    '<circle cx="38" cy="21" r="11" fill="#fff" stroke="none"/>'
+    '<path d="M30,9 A16,16 0 1 0 30,41 A9,16 0 1 1 30,9Z"'
+    ' fill="#000" stroke="none"/>'
 )
 
 
