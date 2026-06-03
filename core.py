@@ -393,6 +393,64 @@ def build_scaling_js():
     )
 
 # ------------------------------------------------------------------ #
+# ONERROR + FEATURE DETECTION  (ES5 puro — solo per profili di test)
+# ------------------------------------------------------------------ #
+
+def _build_onerror_js():
+    """Cattura errori JS e li mostra in un div dedicato."""
+    return (
+        '<script>\n'
+        '  window._jsErrors = [];\n'
+        '  window.onerror = function(msg, src, line) {\n'
+        '    window._jsErrors.push(msg + " (" + (src || "") + ":" + (line || "") + ")");\n'
+        '    var el = document.getElementById("js-error-box");\n'
+        '    if (el) { el.style.display = "block"; el.innerHTML = "<strong>ERRORI JS:</strong><br>" + window._jsErrors.join("<br>"); }\n'
+        '    return false;\n'
+        '  };\n'
+        '</script>\n'
+    )
+
+
+def _build_feature_detection_html():
+    """Pannello feature-detection ES5 puro: mostra cosa supporta il browser."""
+    return (
+        '<div style="border-top:3px solid #000;padding:16px 32px;font-family:Arial,sans-serif;">\n'
+        '<div style="font-weight:bold;font-size:28px;margin-bottom:12px;">FEATURE DETECTION — WEBKIT 538</div>\n'
+        '<div id="feat-list" style="column-count:2;font-size:22px;line-height:1.6;"></div>\n'
+        '<script>\n'
+        '  (function() {\n'
+        '    var checks = [\n'
+        '      ["fetch",             function(){ return typeof fetch !== "undefined"; }],\n'
+        '      ["Promise",           function(){ return typeof Promise !== "undefined"; }],\n'
+        '      ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],\n'
+        '      ["JSON",              function(){ return typeof JSON !== "undefined"; }],\n'
+        '      ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],\n'
+        '      ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],\n'
+        '      ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],\n'
+        '      ["classList",         function(){ return "classList" in document.createElement("div"); }],\n'
+        '      ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],\n'
+        '      ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],\n'
+        '      ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],\n'
+        '      ["Object.assign",     function(){ return typeof Object.assign === "function"; }],\n'
+        '      ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],\n'
+        '      ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],\n'
+        '      ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],\n'
+        '      ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]\n'
+        '    ];\n'
+        '    var html = "";\n'
+        '    for (var i = 0; i < checks.length; i++) {\n'
+        '      var ok = false;\n'
+        '      try { ok = checks[i][1](); } catch(e) {}\n'
+        '      html += "<div style=\\"margin:4px 16px 4px 0;\\">" + (ok ? "\\u2713" : "\\u2717") + " " + checks[i][0] + "</div>";\n'
+        '    }\n'
+        '    document.getElementById("feat-list").innerHTML = html;\n'
+        '  })();\n'
+        '</script>\n'
+        '</div>\n'
+    )
+
+
+# ------------------------------------------------------------------ #
 # CLOCK JS  (ES5 puro — gira su WebKit 538)
 # ------------------------------------------------------------------ #
 
@@ -423,7 +481,7 @@ def build_clock_js():
 # GENERAZIONE HTML
 # ------------------------------------------------------------------ #
 
-def build_html(data, generated_at):
+def build_html(data, generated_at, feature_detection=False, capture_errors=False):
     cur   = data['current']
     daily = data['daily']
 
@@ -548,7 +606,13 @@ def build_html(data, generated_at):
             ' | Refresh: ' + str(config.PAGE_REFRESH_S) + 's'
         )
 
-    clock_js = build_clock_js()
+    clock_js   = build_clock_js()
+    onerror_js = _build_onerror_js() if capture_errors else ''
+    feat_html  = _build_feature_detection_html() if feature_detection else ''
+    error_box  = (
+        '<div id="js-error-box" style="display:none;border:3px solid #000;'
+        'padding:12px 32px;font-size:22px;margin:8px 32px;"></div>\n'
+    ) if capture_errors else ''
 
     # ---- header clock placeholder ----
     if config.ENABLE_CLOCK:
@@ -566,6 +630,7 @@ def build_html(data, generated_at):
         '  <meta http-equiv="refresh" content="' + str(config.PAGE_REFRESH_S) + '">\n'
         '  <meta id="metaViewport" name="viewport" content="width=' + str(config.DISPLAY_W) + ', height=' + str(config.DISPLAY_H) + '">\n'
         '  <title>Meteo — Officine Edison Torino</title>\n'
+        + onerror_js +
         '  <style>\n' + build_css() + '  </style>\n'
         + build_scaling_js() +
         '</head>\n'
@@ -579,6 +644,8 @@ def build_html(data, generated_at):
         + conditions_html
         + forecast_html +
         '  <div class="footer">' + footer_content + '</div>\n'
+        + error_box
+        + feat_html
         + clock_js +
         '</body>\n'
         '</html>\n'

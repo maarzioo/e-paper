@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="3600">
+  <meta id="metaViewport" name="viewport" content="width=2560, height=1440">
+  <title>Meteo — Officine Edison Torino</title>
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+.header { text-align: center; border-bottom: 3px solid #000; }
+.location { font-weight: bold; letter-spacing: 2px; }
+.clock { font-weight: bold; }
+.datestamp { color: #444; }
+.section-title { font-weight: bold; font-style: italic; border-top: 4px solid #000; border-bottom: 2px solid #000; text-align: center; }
+.solar-section { text-align: center; }
+.solar-label { font-weight: bold; color: #444; }
+.solar-power { font-weight: bold; line-height: 1; }
+.solar-unit  { font-weight: bold; }
+.icon-solar svg  { display: inline-block; vertical-align: middle; }
+.icon-current svg { display: block; margin: 0 auto; }
+.icon-forecast svg { display: block; }
+.col-left  { vertical-align: top; }
+.col-center { text-align: center; vertical-align: top; border-left: 2px solid #ccc; border-right: 2px solid #ccc; }
+.col-right { vertical-align: top; }
+.label { color: #444; font-weight: bold; }
+.value { font-weight: bold; }
+.temp-big  { font-weight: bold; line-height: 1; }
+.temp-unit { font-weight: bold; }
+.feels    { color: #444; }
+.cond-desc { font-weight: bold; }
+.forecast-day { vertical-align: top; }
+.f-day-name { font-weight: bold; text-transform: uppercase; }
+.f-temps    { font-weight: bold; }
+.f-value    { font-weight: bold; }
+.f-label    { color: #444; }
+.footer { color: #444; border-top: 2px solid #000; text-align: center; }
+.conditions-wrap { display: table; width: 100%; border-collapse: collapse; }
+.col { display: table-cell; width: 33.33%; }
+.forecast-wrap { display: table; width: 100%; border-collapse: collapse; }
+.forecast-day { display: table-cell; width: 33.33%; border-right: 2px solid #ccc; }
+.forecast-day:last-child { border-right: none; }
+  </style>
+<script>
+  function _qp(name) {
+    var m = RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  var BASE_W = 2560;
+  var BASE_H = 1440;
+  var screenW = parseInt(_qp("w"), 10) || BASE_W;
+  var screenH = parseInt(_qp("h"), 10) || BASE_H;
+  var scaleFactor = Math.min(screenW / BASE_W, screenH / BASE_H);
+  function px(b) { return Math.round(b * scaleFactor) + "px"; }
+
+  var mv = document.getElementById("metaViewport");
+  if (mv) mv.setAttribute("content", "width=" + screenW + ", height=" + screenH);
+
+  var _css = [
+    "body { width:" + screenW + "px; height:" + screenH + "px; }",
+    ".header { padding:" + px(24) + " " + px(48) + " " + px(16) + "; }",
+    ".location { font-size:" + px(56) + "; }",
+    ".header-sub { font-size:" + px(40) + "; margin-top:" + px(8) + "; }",
+    ".datestamp { margin-right:" + px(24) + "; }",
+    ".section-title { font-size:" + px(38) + "; padding:" + px(10) + " " + px(48) + "; }",
+    ".solar-section { padding:" + px(18) + " " + px(48) + "; }",
+    ".solar-label { font-size:" + px(30) + "; margin-bottom:" + px(10) + "; }",
+    ".solar-power { font-size:" + px(80) + "; }",
+    ".solar-unit  { font-size:" + px(44) + "; }",
+    ".icon-solar svg  { width:" + px(90)  + "; height:" + px(90)  + "; }",
+    ".icon-current svg { width:" + px(130) + "; height:" + px(130) + "; }",
+    ".icon-forecast svg { width:" + px(80)  + "; height:" + px(80)  + "; }",
+    ".col-left  { padding:" + px(16) + " " + px(32) + "; }",
+    ".col-center { padding:" + px(16) + " 0; }",
+    ".col-right { padding:" + px(16) + " " + px(32) + "; }",
+    ".item { padding:" + px(10) + " 0; }",
+    ".label { font-size:" + px(28) + "; margin-bottom:" + px(4) + "; }",
+    ".value { font-size:" + px(40) + "; }",
+    ".temp-big  { font-size:" + px(96) + "; }",
+    ".temp-unit { font-size:" + px(52) + "; }",
+    ".feels    { font-size:" + px(30) + "; margin-top:" + px(6) + "; }",
+    ".cond-desc { font-size:" + px(36) + "; margin-top:" + px(8) + "; }",
+    ".forecast-day { padding:" + px(12) + " " + px(24) + "; }",
+    ".f-day-name { font-size:" + px(42) + "; }",
+    ".f-cond     { font-size:" + px(26) + "; margin-top:" + px(4) + "; }",
+    ".f-temps    { font-size:" + px(50) + "; margin-top:" + px(8) + "; }",
+    ".f-row      { margin-top:" + px(6) + "; }",
+    ".f-label    { font-size:" + px(24) + "; }",
+    ".f-value    { font-size:" + px(30) + "; }",
+    ".footer { font-size:" + px(24) + "; padding:" + px(8) + " " + px(48) + "; }"
+  ].join("");
+
+  var _s = document.createElement("style");
+  _s.appendChild(document.createTextNode(_css));
+  document.head.appendChild(_s);
+</script>
+</head>
+<body>
+  <div class="header">
+    <div class="location">STAZIONE FOTOVOLTAICA OFFICINE EDISON · TORINO</div>
+    <div class="header-sub"><span class="datestamp">Mer 03 Giu 2026 18:55</span></div>
+  </div>
+  <div class="section-title">CONDIZIONI ATTUALI</div>
+<div class="conditions-wrap">
+  <div class="col col-left">
+    <div class="item"><div class="label">Umidità</div><div class="value">30%</div></div>
+    <div class="item"><div class="label">Precipitazioni</div><div class="value">0.0 mm</div></div>
+    <div class="item"><div class="label">Indice UV</div><div class="value">1.8 (Basso)</div></div>
+  </div>
+  <div class="col col-center">
+    
+    <div class="cond-desc">Prevalentemente sereno</div>
+    <div><span class="temp-big">27.7</span><span class="temp-unit">°C</span></div>
+    <div class="feels">percepiti 26.0°C</div>
+  </div>
+  <div class="col col-right">
+    <div class="item"><div class="label">Vento</div><div class="value">9 km/h SE (raffica 20)</div></div>
+    <div class="item"><div class="label">Copertura nuvolosa</div><div class="value">30%</div></div>
+    <div class="item"><div class="label">Irradianza</div><div class="value">301 W/m²</div></div>
+  </div>
+</div>
+  <div class="footer">Aggiornato: Mer 03 Giu 2026 18:55 — prossimo: 19:55</div>
+<div style="border-top:3px solid #000;padding:16px 32px;font-family:Arial,sans-serif;">
+<div style="font-weight:bold;font-size:28px;margin-bottom:12px;">FEATURE DETECTION — WEBKIT 538</div>
+<div id="feat-list" style="column-count:2;font-size:22px;line-height:1.6;"></div>
+<script>
+  (function() {
+    var checks = [
+      ["fetch",             function(){ return typeof fetch !== "undefined"; }],
+      ["Promise",           function(){ return typeof Promise !== "undefined"; }],
+      ["XMLHttpRequest",    function(){ return typeof XMLHttpRequest !== "undefined"; }],
+      ["JSON",              function(){ return typeof JSON !== "undefined"; }],
+      ["querySelector",     function(){ return typeof document.querySelector !== "undefined"; }],
+      ["addEventListener",  function(){ return typeof document.addEventListener !== "undefined"; }],
+      ["localStorage",      function(){ try { return typeof localStorage !== "undefined"; } catch(e){ return false; } }],
+      ["classList",         function(){ return "classList" in document.createElement("div"); }],
+      ["flexbox",           function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","flex")); } catch(e){ return false; } }],
+      ["grid",              function(){ try { return !!(window.CSS && CSS.supports && CSS.supports("display","grid")); } catch(e){ return false; } }],
+      ["Array.includes",    function(){ return typeof Array.prototype.includes === "function"; }],
+      ["Object.assign",     function(){ return typeof Object.assign === "function"; }],
+      ["arrow functions",   function(){ try { eval("var _f = () => 1"); return true; } catch(e){ return false; } }],
+      ["const/let",         function(){ try { eval("const _x=1; let _y=2"); return true; } catch(e){ return false; } }],
+      ["template literals", function(){ try { eval("var _t = `hi`"); return true; } catch(e){ return false; } }],
+      ["async/await",       function(){ try { eval("async function _af(){}"); return true; } catch(e){ return false; } }]
+    ];
+    var html = "";
+    for (var i = 0; i < checks.length; i++) {
+      var ok = false;
+      try { ok = checks[i][1](); } catch(e) {}
+      html += "<div style=\"margin:4px 16px 4px 0;\">" + (ok ? "\u2713" : "\u2717") + " " + checks[i][0] + "</div>";
+    }
+    document.getElementById("feat-list").innerHTML = html;
+  })();
+</script>
+</div>
+</body>
+</html>
