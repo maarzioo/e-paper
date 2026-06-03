@@ -167,25 +167,169 @@ Se **tutto funziona**: `index.html` è pronto per produzione stabile.
 
 ---
 
-## Feature detection — valori attesi su WebKit 538
+## Feature detection — guida di riferimento per il debug
 
-| Feature | Atteso su device | Motivo |
-|---|---|---|
-| fetch | ✗ | Non disponibile su WebKit 538 |
-| Promise | ✗ | ES2015, non nativo su Safari 7 |
-| XMLHttpRequest | ✓ | Disponibile da sempre |
-| JSON | ✓ | Disponibile da Safari 4 |
-| querySelector | ✓ | Disponibile da Safari 3.1 |
-| addEventListener | ✓ | Disponibile da Safari 1 |
-| localStorage | ✓ / ✗ | Dipende dalla configurazione del browser |
-| classList | ✓ | Disponibile da Safari 7 |
-| flexbox | ✗ / ✓ | Incerto — testato come rotto su WebKit 538 |
-| grid | ✗ | Non supportato |
-| Array.includes | ✗ | ES2016 |
-| Object.assign | ✗ | ES2015 |
-| arrow functions | ✗ | ES2015 parser |
-| const/let | ✗ | ES2015 parser |
-| template literals | ✗ | ES2015 parser |
-| async/await | ✗ | ES2017 parser |
+Per ogni feature: valore atteso sul device, se il nostro codice la usa, e cosa fare se risulta ✗.
 
-Se sul device `XMLHttpRequest`, `JSON`, `querySelector`, `addEventListener` risultano ✗, c'è un problema più fondamentale nel browser (configurazione restrittiva, modalità sandbox, ecc.).
+---
+
+### `fetch` — Atteso: ✗
+
+**Cos'è**: API moderna per HTTP requests, alternativa a XMLHttpRequest.  
+**Nostro codice la usa?** No — il refactoring l'ha eliminata completamente. Python fa il fetch, non il browser.  
+**Se ✗**: normale, nessun impatto.  
+**Se ✓**: inaspettato su WebKit 538, probabilmente il device ha un browser aggiornato o polyfillato.
+
+---
+
+### `Promise` — Atteso: ✗
+
+**Cos'è**: meccanismo per gestire operazioni asincrone in modo concatenabile.  
+**Nostro codice la usa?** No — ES5 puro, nessun async.  
+**Se ✗**: normale, nessun impatto sulla dashboard attuale.  
+**Se ✓**: il device supporta più di quanto atteso.
+
+---
+
+### `XMLHttpRequest` — Atteso: ✓
+
+**Cos'è**: API classica per HTTP requests, disponibile da Internet Explorer 5 (1999).  
+**Nostro codice la usa?** No — ma è un indicatore fondamentale: se manca, il browser è in una modalità molto restrittiva.  
+**Se ✗**: problema grave — il browser è sandboxed o configurato in modo anomalo. Contattare il vendor GDS.
+
+---
+
+### `JSON` — Atteso: ✓
+
+**Cos'è**: API per parsing/serializzazione di dati JSON (`JSON.parse`, `JSON.stringify`).  
+**Nostro codice la usa?** No direttamente nell'HTML, ma è un indicatore di salute del JS engine.  
+**Se ✗**: problema grave — JS engine molto limitato. Verificare UA e versione browser.
+
+---
+
+### `querySelector` — Atteso: ✓
+
+**Cos'è**: `document.querySelector()` — seleziona elementi DOM con selettori CSS.  
+**Nostro codice la usa?** No — usiamo `document.getElementById()` che è più vecchio e più sicuro.  
+**Se ✗**: il browser è molto datato. Il nostro codice usa solo `getElementById` quindi funziona comunque.
+
+---
+
+### `addEventListener` — Atteso: ✓
+
+**Cos'è**: metodo per agganciare eventi al DOM.  
+**Nostro codice la usa?** No direttamente.  
+**Se ✗**: bassa priorità per noi, ma indica un browser molto vecchio.
+
+---
+
+### `localStorage` — Atteso: ✓ o ✗
+
+**Cos'è**: storage persistente nel browser (chiave/valore).  
+**Nostro codice la usa?** No.  
+**Se ✗**: normale in ambienti embedded o con storage disabilitato. Nessun impatto.
+
+---
+
+### `classList` — Atteso: ✓
+
+**Cos'è**: API moderna per gestire classi CSS degli elementi (`el.classList.add`, `.remove`, `.toggle`).  
+**Nostro codice la usa?** No — manipoliamo solo `style` e `innerHTML`.  
+**Se ✗**: nessun impatto diretto, ma indica WebKit molto vecchio.
+
+---
+
+### `flexbox` — Atteso: ✗ (o ✓ ma instabile)
+
+**Cos'è**: sistema di layout CSS moderno (`display: flex`).  
+**Nostro codice la usa?** No — usiamo `display: table` (CSS_LEVEL = 'basic'). Flexbox è stato testato e risulta rotto.  
+**Se ✗**: confermato — corretta scelta di usare CSS table.  
+**Se ✓**: tecnicamente il browser lo dichiara supportato, ma visivamente potrebbe comunque essere rotto (come sul PC). Non cambiare CSS_LEVEL.
+
+---
+
+### `grid` — Atteso: ✗
+
+**Cos'è**: sistema di layout CSS a griglia (`display: grid`).  
+**Nostro codice la usa?** No.  
+**Se ✗**: normale, nessun impatto.
+
+---
+
+### `Array.includes` — Atteso: ✗
+
+**Cos'è**: metodo ES2016 per verificare se un array contiene un valore.  
+**Nostro codice la usa?** No — ES5 puro.  
+**Se ✗**: normale, nessun impatto.
+
+---
+
+### `Object.assign` — Atteso: ✗
+
+**Cos'è**: metodo ES2015 per copiare proprietà tra oggetti.  
+**Nostro codice la usa?** No — ES5 puro.  
+**Se ✗**: normale, nessun impatto.
+
+---
+
+### `arrow functions` — Atteso: ✗ ⚠️
+
+**Cos'è**: sintassi ES2015 `() => {}` — problema a livello di **parser**, non di runtime.  
+**Nostro codice la usa?** No — ES5 puro con `function(){}`.  
+**Se ✗**: normale e atteso. Conferma che usare ES5 è la scelta giusta.  
+**Se ✓**: il browser è più moderno di quanto pensassimo — in futuro potremmo usare ES6.  
+**⚠️ Importante**: se per errore finisse una arrow function nell'HTML generato, l'intero `<script>` fallirebbe silenziosamente (errore di parsing, non di runtime). Questo è il motivo per cui il nostro codice è strettamente ES5.
+
+---
+
+### `const/let` — Atteso: ✗ ⚠️
+
+**Cos'è**: dichiarazioni di variabile ES2015 — problema di **parser**.  
+**Nostro codice la usa?** No — solo `var`.  
+**Se ✗**: normale. Stesso rischio delle arrow functions: una sola `const` nell'HTML romperebbe tutto lo script silenziosamente.
+
+---
+
+### `template literals` — Atteso: ✗ ⚠️
+
+**Cos'è**: stringhe con backtick ES2015 `` `testo ${variabile}` `` — problema di **parser**.  
+**Nostro codice la usa?** No.  
+**Se ✗**: normale. Stesso rischio: un backtick in uno script romperebbe tutto il blocco.
+
+---
+
+### `async/await` — Atteso: ✗
+
+**Cos'è**: sintassi ES2017 per codice asincrono — problema di **parser**.  
+**Nostro codice la usa?** No.  
+**Se ✗**: normale, nessun impatto.
+
+---
+
+## Valori pannello debug — riferimento rapido
+
+### `colorDepth`
+| Valore | Significato |
+|---|---|
+| `4` | 16 livelli di grigio (modalità e-ink 4-bit, 0-50°C) — atteso |
+| `1` | Solo bianco/nero (modalità e-ink 1-bit, sopra 50°C o sotto 0°C) |
+| `24` | Browser moderno su PC (non il device) |
+| `8` | Display a 256 colori — inatteso |
+
+### `scale`
+| Valore | Significato |
+|---|---|
+| `1.000` | ?w=2560&h=1440 — risoluzione nativa, tutto a dimensioni reali |
+| `< 1.000` | URL con ?w e/o ?h inferiori a 2560×1440 — tutto scalato proporzionalmente |
+| `?` | scaleFactor non definito — errore nel JS di scaling |
+
+### `window` vs `screen`
+- `screen: WxH` = dimensioni fisiche del display come le vede il browser
+- `window: WxH` = dimensioni del viewport attuale (dipende da zoom, frame, ecc.)
+- Sul device i due valori dovrebbero coincidere se il browser è a schermo intero
+
+### UA atteso sul device
+```
+Mozilla/5.0 (Unknown; Linux) AppleWebKit/538.1 (KHTML, like Gecko) einkapp-qt Safari/538.1
+```
+Se l'UA è diverso (es. Chrome, Safari moderno), stai guardando un browser diverso dal device reale.
