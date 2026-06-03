@@ -37,6 +37,16 @@ PROFILES = [
         'debug_panel': True,
     },
     {
+        'output':      'clock-test.html', # livello 1b: minimal + clock JS (testa setTimeout/setInterval)
+        'overrides':   {
+            'ENABLE_SOLAR':    False,
+            'ENABLE_FORECAST': False,
+            'SHOW_ICONS':      False,
+            'DEBUG':           False,
+        },
+        'debug_panel': True,
+    },
+    {
         'output':      'no-svg.html',  # livello 2: tutto senza icone SVG
         'overrides':   {'SHOW_ICONS': False},
         'debug_panel': True,
