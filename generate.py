@@ -8,6 +8,7 @@ Uso:
 """
 
 import datetime
+from zoneinfo import ZoneInfo
 
 import config
 from core import fetch_weather, build_html
@@ -75,7 +76,7 @@ def _restore(saved):
 def main():
     print('Fetch dati meteo...')
     data = fetch_weather()
-    now  = datetime.datetime.now()
+    now  = datetime.datetime.now(tz=ZoneInfo(config.TIMEZONE))
 
     for profile in PROFILES:
         saved = _apply(profile.get('overrides', {}))
