@@ -418,7 +418,7 @@ def _build_debug_panel_html():
     return (
         '<style>\n'
         '  .dbg-panel{display:none;position:fixed;bottom:0;left:0;right:0;max-height:60vh;overflow-y:auto;'
-        'background:rgba(0,0,0,0.9);color:#0f0;font-family:monospace;'
+        'background:#fff;color:#000;border-top:2px solid #000;font-family:monospace;'
         'font-size:20px;padding:10px 14px;z-index:9999;word-break:break-all;}\n'
         '  .dbg-row{margin:3px 0;}\n'
         '  .dbg-sep{border-top:1px solid #0a0;margin:6px 0;}\n'
